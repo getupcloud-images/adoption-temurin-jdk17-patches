@@ -1505,7 +1505,7 @@ index f5970adc412..b5800047dc0 100644
    virtual void pass_object() {
      intptr_t* addr = single_slot_addr();
 -    intptr_t value = *addr == 0 ? NULL : (intptr_t)addr;
-+    intptr_t value = *addr == 0 ? nullptr : (intptr_t)addr;
++    intptr_t value = *addr == 0 ? (intptr_t)0 : (intptr_t)addr;
      if (pass_gpr(value) < 0) {
        pass_stack<>(value);
      }
