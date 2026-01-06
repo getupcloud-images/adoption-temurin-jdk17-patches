@@ -1,0 +1,3266 @@
+diff --git a/src/hotspot/cpu/aarch64/assembler_aarch64.cpp b/src/hotspot/cpu/aarch64/assembler_aarch64.cpp
+index 70a750f0043..1e0b7476f13 100644
+--- a/src/hotspot/cpu/aarch64/assembler_aarch64.cpp
++++ b/src/hotspot/cpu/aarch64/assembler_aarch64.cpp
+@@ -74,7 +74,7 @@ void Assembler::emit_data64(jlong data,
+                             RelocationHolder const& rspec,
+                             int format) {
+ 
+-  assert(inst_mark() != NULL, "must be inside InstructionMark");
++  assert(inst_mark() != nullptr, "must be inside InstructionMark");
+   // Do not use AbstractAssembler::relocate, which is not intended for
+   // embedded words.  Instead, relocate to the enclosing instruction.
+   code_section()->relocate(inst_mark(), rspec, format);
+diff --git a/src/hotspot/cpu/aarch64/assembler_aarch64.hpp b/src/hotspot/cpu/aarch64/assembler_aarch64.hpp
+index 12fff1972bd..dd22de11cfa 100644
+--- a/src/hotspot/cpu/aarch64/assembler_aarch64.hpp
++++ b/src/hotspot/cpu/aarch64/assembler_aarch64.hpp
+@@ -332,7 +332,7 @@ class Post : public PrePost {
+   Register _idx;
+   bool _is_postreg;
+ public:
+-  Post(Register reg, int o) : PrePost(reg, o) { _idx = NULL; _is_postreg = false; }
++  Post(Register reg, int o) : PrePost(reg, o) { _idx = nullptr; _is_postreg = false; }
+   Post(Register reg, Register idx) : PrePost(reg, 0) { _idx = idx; _is_postreg = true; }
+   Register idx_reg() { return _idx; }
+   bool is_postreg() {return _is_postreg; }
+diff --git a/src/hotspot/cpu/aarch64/c1_CodeStubs_aarch64.cpp b/src/hotspot/cpu/aarch64/c1_CodeStubs_aarch64.cpp
+index 63f03db2dc5..057aadd6ecc 100644
+--- a/src/hotspot/cpu/aarch64/c1_CodeStubs_aarch64.cpp
++++ b/src/hotspot/cpu/aarch64/c1_CodeStubs_aarch64.cpp
+@@ -44,7 +44,7 @@ void C1SafepointPollStub::emit_code(LIR_Assembler* ce) {
+   __ adr(rscratch1, safepoint_pc);
+   __ str(rscratch1, Address(rthread, JavaThread::saved_exception_pc_offset()));
+ 
+-  assert(SharedRuntime::polling_page_return_handler_blob() != NULL,
++  assert(SharedRuntime::polling_page_return_handler_blob() != nullptr,
+          "polling page return stub not created yet");
+   address stub = SharedRuntime::polling_page_return_handler_blob()->entry_point();
+ 
+@@ -65,13 +65,13 @@ void CounterOverflowStub::emit_code(LIR_Assembler* ce) {
+ 
+ RangeCheckStub::RangeCheckStub(CodeEmitInfo* info, LIR_Opr index, LIR_Opr array)
+   : _index(index), _array(array), _throw_index_out_of_bounds_exception(false) {
+-  assert(info != NULL, "must have info");
++  assert(info != nullptr, "must have info");
+   _info = new CodeEmitInfo(info);
+ }
+ 
+ RangeCheckStub::RangeCheckStub(CodeEmitInfo* info, LIR_Opr index)
+-  : _index(index), _array(NULL), _throw_index_out_of_bounds_exception(true) {
+-  assert(info != NULL, "must have info");
++  : _index(index), _array(nullptr), _throw_index_out_of_bounds_exception(true) {
++  assert(info != nullptr, "must have info");
+   _info = new CodeEmitInfo(info);
+ }
+ 
+@@ -95,7 +95,7 @@ void RangeCheckStub::emit_code(LIR_Assembler* ce) {
+   if (_throw_index_out_of_bounds_exception) {
+     stub_id = Runtime1::throw_index_exception_id;
+   } else {
+-    assert(_array != NULL, "sanity");
++    assert(_array != nullptr, "sanity");
+     __ mov(rscratch2, _array->as_pointer_register());
+     stub_id = Runtime1::throw_range_check_failed_id;
+   }
+@@ -308,7 +308,7 @@ void SimpleExceptionStub::emit_code(LIR_Assembler* ce) {
+   if (_obj->is_cpu_register()) {
+     __ mov(rscratch1, _obj->as_register());
+   }
+-  __ far_call(RuntimeAddress(Runtime1::entry_for(_stub)), NULL, rscratch2);
++  __ far_call(RuntimeAddress(Runtime1::entry_for(_stub)), nullptr, rscratch2);
+   ce->add_call_info_here(_info);
+   debug_only(__ should_not_reach_here());
+ }
+@@ -354,7 +354,7 @@ void ArrayCopyStub::emit_code(LIR_Assembler* ce) {
+   Address resolve(SharedRuntime::get_resolve_static_call_stub(),
+                   relocInfo::static_call_type);
+   address call = __ trampoline_call(resolve);
+-  if (call == NULL) {
++  if (call == nullptr) {
+     ce->bailout("trampoline stub overflow");
+     return;
+   }
+diff --git a/src/hotspot/cpu/aarch64/c1_LIRAssembler_aarch64.cpp b/src/hotspot/cpu/aarch64/c1_LIRAssembler_aarch64.cpp
+index 450bd28fbce..1982df0382c 100644
+--- a/src/hotspot/cpu/aarch64/c1_LIRAssembler_aarch64.cpp
++++ b/src/hotspot/cpu/aarch64/c1_LIRAssembler_aarch64.cpp
+@@ -111,7 +111,7 @@ LIR_Opr LIR_Assembler::osrBufferPointer() {
+ 
+ address LIR_Assembler::float_constant(float f) {
+   address const_addr = __ float_constant(f);
+-  if (const_addr == NULL) {
++  if (const_addr == nullptr) {
+     bailout("const section overflow");
+     return __ code()->consts()->start();
+   } else {
+@@ -122,7 +122,7 @@ address LIR_Assembler::float_constant(float f) {
+ 
+ address LIR_Assembler::double_constant(double d) {
+   address const_addr = __ double_constant(d);
+-  if (const_addr == NULL) {
++  if (const_addr == nullptr) {
+     bailout("const section overflow");
+     return __ code()->consts()->start();
+   } else {
+@@ -132,7 +132,7 @@ address LIR_Assembler::double_constant(double d) {
+ 
+ address LIR_Assembler::int_constant(jlong n) {
+   address const_addr = __ long_constant(n);
+-  if (const_addr == NULL) {
++  if (const_addr == nullptr) {
+     bailout("const section overflow");
+     return __ code()->consts()->start();
+   } else {
+@@ -278,7 +278,7 @@ void LIR_Assembler::osr_entry() {
+         Label L;
+         __ ldr(rscratch1, __ form_address(rscratch1, OSR_buf, slot_offset + 1*BytesPerWord, 0));
+         __ cbnz(rscratch1, L);
+-        __ stop("locked object is NULL");
++        __ stop("locked object is null");
+         __ bind(L);
+       }
+ #endif
+@@ -329,7 +329,7 @@ void LIR_Assembler::clinit_barrier(ciMethod* method) {
+ }
+ 
+ void LIR_Assembler::jobject2reg(jobject o, Register reg) {
+-  if (o == NULL) {
++  if (o == nullptr) {
+     __ mov(reg, zr);
+   } else {
+     __ movoop(reg, o, /*immediate*/true);
+@@ -337,7 +337,7 @@ void LIR_Assembler::jobject2reg(jobject o, Register reg) {
+ }
+ 
+ void LIR_Assembler::deoptimize_trap(CodeEmitInfo *info) {
+-  address target = NULL;
++  address target = nullptr;
+   relocInfo::relocType reloc_type = relocInfo::none;
+ 
+   switch (patching_id(info)) {
+@@ -387,7 +387,7 @@ int LIR_Assembler::emit_exception_handler() {
+ 
+   // generate code for exception handler
+   address handler_base = __ start_a_stub(exception_handler_size());
+-  if (handler_base == NULL) {
++  if (handler_base == nullptr) {
+     // not enough space left for the handler
+     bailout("exception handler overflow");
+     return -1;
+@@ -434,7 +434,7 @@ int LIR_Assembler::emit_unwind_handler() {
+   }
+ 
+   // Preform needed unlocking
+-  MonitorExitStub* stub = NULL;
++  MonitorExitStub* stub = nullptr;
+   if (method()->is_synchronized()) {
+     monitor_address(0, FrameMap::r0_opr);
+     stub = new MonitorExitStub(FrameMap::r0_opr, true, 0);
+@@ -458,7 +458,7 @@ int LIR_Assembler::emit_unwind_handler() {
+   __ far_jump(RuntimeAddress(Runtime1::entry_for(Runtime1::unwind_exception_id)));
+ 
+   // Emit the slow path assembly
+-  if (stub != NULL) {
++  if (stub != nullptr) {
+     stub->emit_code(this);
+   }
+ 
+@@ -476,7 +476,7 @@ int LIR_Assembler::emit_deopt_handler() {
+ 
+   // generate code for exception handler
+   address handler_base = __ start_a_stub(deopt_handler_size());
+-  if (handler_base == NULL) {
++  if (handler_base == nullptr) {
+     // not enough space left for the handler
+     bailout("deopt handler overflow");
+     return -1;
+@@ -497,7 +497,7 @@ void LIR_Assembler::add_debug_info_for_branch(address adr, CodeEmitInfo* info) {
+   int pc_offset = code_offset();
+   flush_debug_info(pc_offset);
+   info->record_debug_info(compilation()->debug_info_recorder(), pc_offset);
+-  if (info->exception_handlers() != NULL) {
++  if (info->exception_handlers() != nullptr) {
+     compilation()->add_exception_handlers_for_pco(pc_offset, info->exception_handlers());
+   }
+ }
+@@ -519,7 +519,7 @@ void LIR_Assembler::return_op(LIR_Opr result, C1SafepointPollStub* code_stub) {
+ }
+ 
+ int LIR_Assembler::safepoint_poll(LIR_Opr tmp, CodeEmitInfo* info) {
+-  guarantee(info != NULL, "Shouldn't be NULL");
++  guarantee(info != nullptr, "Shouldn't be null");
+   __ get_polling_page(rscratch1, relocInfo::poll_type);
+   add_debug_info_for_branch(info);  // This isn't just debug info:
+                                     // it's the oop map
+@@ -614,14 +614,14 @@ void LIR_Assembler::const2stack(LIR_Opr src, LIR_Opr dest) {
+       if (! c->as_jobject())
+         __ str(zr, frame_map()->address_for_slot(dest->single_stack_ix()));
+       else {
+-        const2reg(src, FrameMap::rscratch1_opr, lir_patch_none, NULL);
++        const2reg(src, FrameMap::rscratch1_opr, lir_patch_none, nullptr);
+         reg2stack(FrameMap::rscratch1_opr, dest, c->type(), false);
+       }
+     }
+     break;
+   case T_ADDRESS:
+     {
+-      const2reg(src, FrameMap::rscratch1_opr, lir_patch_none, NULL);
++      const2reg(src, FrameMap::rscratch1_opr, lir_patch_none, nullptr);
+       reg2stack(FrameMap::rscratch1_opr, dest, c->type(), false);
+     }
+   case T_INT:
+@@ -785,7 +785,7 @@ void LIR_Assembler::reg2stack(LIR_Opr src, LIR_Opr dest, BasicType type, bool po
+ 
+ void LIR_Assembler::reg2mem(LIR_Opr src, LIR_Opr dest, BasicType type, LIR_PatchCode patch_code, CodeEmitInfo* info, bool pop_fpu_stack, bool wide, bool /* unaligned */) {
+   LIR_Address* to_addr = dest->as_address_ptr();
+-  PatchingStub* patch = NULL;
++  PatchingStub* patch = nullptr;
+   Register compressed_src = rscratch1;
+ 
+   if (patch_code != lir_patch_none) {
+@@ -857,7 +857,7 @@ void LIR_Assembler::reg2mem(LIR_Opr src, LIR_Opr dest, BasicType type, LIR_Patch
+     default:
+       ShouldNotReachHere();
+   }
+-  if (info != NULL) {
++  if (info != nullptr) {
+     add_debug_info_for_null_check(null_check_here, info);
+   }
+ }
+@@ -900,7 +900,7 @@ void LIR_Assembler::stack2reg(LIR_Opr src, LIR_Opr dest, BasicType type) {
+ 
+ 
+ void LIR_Assembler::klass2reg_with_patching(Register reg, CodeEmitInfo* info) {
+-  address target = NULL;
++  address target = nullptr;
+   relocInfo::relocType reloc_type = relocInfo::none;
+ 
+   switch (patching_id(info)) {
+@@ -953,7 +953,7 @@ void LIR_Assembler::mem2reg(LIR_Opr src, LIR_Opr dest, BasicType type, LIR_Patch
+     return;
+   }
+ 
+-  if (info != NULL) {
++  if (info != nullptr) {
+     add_debug_info_for_null_check_here(info);
+   }
+   int null_check_here = code_offset();
+@@ -1063,13 +1063,13 @@ void LIR_Assembler::emit_op3(LIR_Op3* op) {
+ 
+ void LIR_Assembler::emit_opBranch(LIR_OpBranch* op) {
+ #ifdef ASSERT
+-  assert(op->block() == NULL || op->block()->label() == op->label(), "wrong label");
+-  if (op->block() != NULL)  _branch_target_blocks.append(op->block());
+-  if (op->ublock() != NULL) _branch_target_blocks.append(op->ublock());
++  assert(op->block() == nullptr || op->block()->label() == op->label(), "wrong label");
++  if (op->block() != nullptr)  _branch_target_blocks.append(op->block());
++  if (op->ublock() != nullptr) _branch_target_blocks.append(op->ublock());
+ #endif
+ 
+   if (op->cond() == lir_cond_always) {
+-    if (op->info() != NULL) add_debug_info_for_branch(op->info());
++    if (op->info() != nullptr) add_debug_info_for_branch(op->info());
+     __ b(*(op->label()));
+   } else {
+     Assembler::Condition acond;
+@@ -1298,12 +1298,12 @@ void LIR_Assembler::emit_typecheck_helper(LIR_OpTypeCheck *op, Label* success, L
+ 
+   if (should_profile) {
+     ciMethod* method = op->profiled_method();
+-    assert(method != NULL, "Should have method");
++    assert(method != nullptr, "Should have method");
+     int bci = op->profiled_bci();
+     md = method->method_data_or_null();
+-    assert(md != NULL, "Sanity");
++    assert(md != nullptr, "Sanity");
+     data = md->bci_to_data(bci);
+-    assert(data != NULL,                "need data for type check");
++    assert(data != nullptr,                "need data for type check");
+     assert(data->is_ReceiverTypeData(), "need ReceiverTypeData for type check");
+   }
+   Label profile_cast_success, profile_cast_failure;
+@@ -1385,7 +1385,7 @@ void LIR_Assembler::emit_typecheck_helper(LIR_OpTypeCheck *op, Label* success, L
+       }
+     } else {
+       // perform the fast part of the checking logic
+-      __ check_klass_subtype_fast_path(klass_RInfo, k_RInfo, Rtmp1, success_target, failure_target, NULL);
++      __ check_klass_subtype_fast_path(klass_RInfo, k_RInfo, Rtmp1, success_target, failure_target, nullptr);
+       // call out-of-line instance of __ check_klass_subtype_slow_path(...):
+       __ stp(klass_RInfo, k_RInfo, Address(__ pre(sp, -2 * wordSize)));
+       __ far_call(RuntimeAddress(Runtime1::entry_for(Runtime1::slow_subtype_check_id)));
+@@ -1438,12 +1438,12 @@ void LIR_Assembler::emit_opTypeCheck(LIR_OpTypeCheck* op) {
+ 
+     if (should_profile) {
+       ciMethod* method = op->profiled_method();
+-      assert(method != NULL, "Should have method");
++      assert(method != nullptr, "Should have method");
+       int bci = op->profiled_bci();
+       md = method->method_data_or_null();
+-      assert(md != NULL, "Sanity");
++      assert(md != nullptr, "Sanity");
+       data = md->bci_to_data(bci);
+-      assert(data != NULL,                "need data for type check");
++      assert(data != nullptr,                "need data for type check");
+       assert(data->is_ReceiverTypeData(), "need ReceiverTypeData for type check");
+     }
+     Label profile_cast_success, profile_cast_failure, done;
+@@ -1476,7 +1476,7 @@ void LIR_Assembler::emit_opTypeCheck(LIR_OpTypeCheck* op) {
+     // get instance klass (it's already uncompressed)
+     __ ldr(k_RInfo, Address(k_RInfo, ObjArrayKlass::element_klass_offset()));
+     // perform the fast part of the checking logic
+-    __ check_klass_subtype_fast_path(klass_RInfo, k_RInfo, Rtmp1, success_target, failure_target, NULL);
++    __ check_klass_subtype_fast_path(klass_RInfo, k_RInfo, Rtmp1, success_target, failure_target, nullptr);
+     // call out-of-line instance of __ check_klass_subtype_slow_path(...):
+     __ stp(klass_RInfo, k_RInfo, Address(__ pre(sp, -2 * wordSize)));
+     __ far_call(RuntimeAddress(Runtime1::entry_for(Runtime1::slow_subtype_check_id)));
+@@ -1628,7 +1628,7 @@ void LIR_Assembler::cmove(LIR_Condition condition, LIR_Opr opr1, LIR_Opr opr2, L
+   } else if (opr1->is_constant()) {
+     LIR_Opr tmp
+       = opr1->type() == T_LONG ? FrameMap::rscratch1_long_opr : FrameMap::rscratch1_opr;
+-    const2reg(opr1, tmp, lir_patch_none, NULL);
++    const2reg(opr1, tmp, lir_patch_none, nullptr);
+     opr1 = tmp;
+   }
+ 
+@@ -1638,7 +1638,7 @@ void LIR_Assembler::cmove(LIR_Condition condition, LIR_Opr opr1, LIR_Opr opr2, L
+   } else if (opr2->is_constant()) {
+     LIR_Opr tmp
+       = opr2->type() == T_LONG ? FrameMap::rscratch2_long_opr : FrameMap::rscratch2_opr;
+-    const2reg(opr2, tmp, lir_patch_none, NULL);
++    const2reg(opr2, tmp, lir_patch_none, nullptr);
+     opr2 = tmp;
+   }
+ 
+@@ -1649,7 +1649,7 @@ void LIR_Assembler::cmove(LIR_Condition condition, LIR_Opr opr1, LIR_Opr opr2, L
+ }
+ 
+ void LIR_Assembler::arith_op(LIR_Code code, LIR_Opr left, LIR_Opr right, LIR_Opr dest, CodeEmitInfo* info, bool pop_fpu_stack) {
+-  assert(info == NULL, "should never be used, idiv/irem and ldiv/lrem not handled by this method");
++  assert(info == nullptr, "should never be used, idiv/irem and ldiv/lrem not handled by this method");
+ 
+   if (left->is_single_cpu()) {
+     Register lreg = left->as_register();
+@@ -2039,7 +2039,7 @@ void LIR_Assembler::align_call(LIR_Code code) {  }
+ 
+ void LIR_Assembler::call(LIR_OpJavaCall* op, relocInfo::relocType rtype) {
+   address call = __ trampoline_call(Address(op->addr(), rtype));
+-  if (call == NULL) {
++  if (call == nullptr) {
+     bailout("trampoline stub overflow");
+     return;
+   }
+@@ -2049,7 +2049,7 @@ void LIR_Assembler::call(LIR_OpJavaCall* op, relocInfo::relocType rtype) {
+ 
+ void LIR_Assembler::ic_call(LIR_OpJavaCall* op) {
+   address call = __ ic_call(op->addr());
+-  if (call == NULL) {
++  if (call == nullptr) {
+     bailout("trampoline stub overflow");
+     return;
+   }
+@@ -2059,7 +2059,7 @@ void LIR_Assembler::ic_call(LIR_OpJavaCall* op) {
+ void LIR_Assembler::emit_static_call_stub() {
+   address call_pc = __ pc();
+   address stub = __ start_a_stub(call_stub_size());
+-  if (stub == NULL) {
++  if (stub == nullptr) {
+     bailout("static call stub overflow");
+     return;
+   }
+@@ -2230,11 +2230,11 @@ void LIR_Assembler::emit_arraycopy(LIR_OpArrayCopy* op) {
+ 
+   CodeStub* stub = op->stub();
+   int flags = op->flags();
+-  BasicType basic_type = default_type != NULL ? default_type->element_type()->basic_type() : T_ILLEGAL;
++  BasicType basic_type = default_type != nullptr ? default_type->element_type()->basic_type() : T_ILLEGAL;
+   if (is_reference_type(basic_type)) basic_type = T_OBJECT;
+ 
+   // if we don't know anything, just go through the generic arraycopy
+-  if (default_type == NULL // || basic_type == T_OBJECT
++  if (default_type == nullptr // || basic_type == T_OBJECT
+       ) {
+     Label done;
+     assert(src == r1 && src_pos == r2, "mismatch in calling convention");
+@@ -2246,7 +2246,7 @@ void LIR_Assembler::emit_arraycopy(LIR_OpArrayCopy* op) {
+     __ str(src,              Address(sp, 4*BytesPerWord));
+ 
+     address copyfunc_addr = StubRoutines::generic_arraycopy();
+-    assert(copyfunc_addr != NULL, "generic arraycopy stub required");
++    assert(copyfunc_addr != nullptr, "generic arraycopy stub required");
+ 
+     // The arguments are in java calling convention so we shift them
+     // to C convention
+@@ -2286,7 +2286,7 @@ void LIR_Assembler::emit_arraycopy(LIR_OpArrayCopy* op) {
+     return;
+   }
+ 
+-  assert(default_type != NULL && default_type->is_array_klass() && default_type->is_loaded(), "must be true at this point");
++  assert(default_type != nullptr && default_type->is_array_klass() && default_type->is_loaded(), "must be true at this point");
+ 
+   int elem_size = type2aelembytes(basic_type);
+   int scale = exact_log2(elem_size);
+@@ -2296,7 +2296,7 @@ void LIR_Assembler::emit_arraycopy(LIR_OpArrayCopy* op) {
+   Address src_klass_addr = Address(src, oopDesc::klass_offset_in_bytes());
+   Address dst_klass_addr = Address(dst, oopDesc::klass_offset_in_bytes());
+ 
+-  // test for NULL
++  // test for null
+   if (flags & LIR_OpArrayCopy::src_null_check) {
+     __ cbz(src, *stub->entry());
+   }
+@@ -2381,7 +2381,7 @@ void LIR_Assembler::emit_arraycopy(LIR_OpArrayCopy* op) {
+       __ load_klass(src, src);
+       __ load_klass(dst, dst);
+ 
+-      __ check_klass_subtype_fast_path(src, dst, tmp, &cont, &slow, NULL);
++      __ check_klass_subtype_fast_path(src, dst, tmp, &cont, &slow, nullptr);
+ 
+       __ PUSH(src, dst);
+       __ far_call(RuntimeAddress(Runtime1::entry_for(Runtime1::slow_subtype_check_id)));
+@@ -2393,7 +2393,7 @@ void LIR_Assembler::emit_arraycopy(LIR_OpArrayCopy* op) {
+       __ POP(src, dst);
+ 
+       address copyfunc_addr = StubRoutines::checkcast_arraycopy();
+-      if (copyfunc_addr != NULL) { // use stub if available
++      if (copyfunc_addr != nullptr) { // use stub if available
+         // src is not a sub class of dst so we have to do a
+         // per-element check.
+ 
+@@ -2572,7 +2572,7 @@ void LIR_Assembler::emit_lock(LIR_OpLock* op) {
+     assert(BasicLock::displaced_header_offset_in_bytes() == 0, "lock_reg must point to the displaced header");
+     // add debug info for NullPointerException only if one is possible
+     int null_check_offset = __ lock_object(hdr, obj, lock, scratch, *op->stub()->entry());
+-    if (op->info() != NULL) {
++    if (op->info() != nullptr) {
+       add_debug_info_for_null_check(null_check_offset, op->info());
+     }
+     // done
+@@ -2590,7 +2590,7 @@ void LIR_Assembler::emit_load_klass(LIR_OpLoadKlass* op) {
+   Register result = op->result_opr()->as_pointer_register();
+ 
+   CodeEmitInfo* info = op->info();
+-  if (info != NULL) {
++  if (info != nullptr) {
+     add_debug_info_for_null_check_here(info);
+   }
+ 
+@@ -2609,9 +2609,9 @@ void LIR_Assembler::emit_profile_call(LIR_OpProfileCall* op) {
+ 
+   // Update counter for all call types
+   ciMethodData* md = method->method_data_or_null();
+-  assert(md != NULL, "Sanity");
++  assert(md != nullptr, "Sanity");
+   ciProfileData* data = md->bci_to_data(bci);
+-  assert(data != NULL && data->is_CounterData(), "need CounterData for calls");
++  assert(data != nullptr && data->is_CounterData(), "need CounterData for calls");
+   assert(op->mdo()->is_single_cpu(),  "mdo must be allocated");
+   Register mdo  = op->mdo()->as_register();
+   __ mov_metadata(mdo, md->constant_encoding());
+@@ -2624,7 +2624,7 @@ void LIR_Assembler::emit_profile_call(LIR_OpProfileCall* op) {
+     assert_different_registers(mdo, recv);
+     assert(data->is_VirtualCallData(), "need VirtualCallData for virtual calls");
+     ciKlass* known_klass = op->known_holder();
+-    if (C1OptimizeVirtualCallProfiling && known_klass != NULL) {
++    if (C1OptimizeVirtualCallProfiling && known_klass != nullptr) {
+       // We know the type that will be seen at this call site; we can
+       // statically update the MethodData* rather than needing to do
+       // dynamic tests on the receiver type
+@@ -2649,7 +2649,7 @@ void LIR_Assembler::emit_profile_call(LIR_OpProfileCall* op) {
+       // VirtualCallData rather than just the first time
+       for (i = 0; i < VirtualCallData::row_limit(); i++) {
+         ciKlass* receiver = vc_data->receiver(i);
+-        if (receiver == NULL) {
++        if (receiver == nullptr) {
+           Address recv_addr(mdo, md->byte_offset_of_slot(data, VirtualCallData::receiver_offset(i)));
+           __ mov_metadata(rscratch1, known_klass->constant_encoding());
+           __ lea(rscratch2, recv_addr);
+@@ -2716,7 +2716,7 @@ void LIR_Assembler::emit_profile_type(LIR_OpProfileType* op) {
+   Label update, next, none;
+ 
+   bool do_null = !not_null;
+-  bool exact_klass_set = exact_klass != NULL && ciTypeEntries::valid_ciklass(current_klass) == exact_klass;
++  bool exact_klass_set = exact_klass != nullptr && ciTypeEntries::valid_ciklass(current_klass) == exact_klass;
+   bool do_update = !TypeEntries::is_type_unknown(current_klass) && !exact_klass_set;
+ 
+   assert(do_null || do_update, "why are we here?");
+@@ -2755,7 +2755,7 @@ void LIR_Assembler::emit_profile_type(LIR_OpProfileType* op) {
+ 
+   if (do_update) {
+ #ifdef ASSERT
+-    if (exact_klass != NULL) {
++    if (exact_klass != nullptr) {
+       Label ok;
+       __ load_klass(tmp, tmp);
+       __ mov_metadata(rscratch1, exact_klass->constant_encoding());
+@@ -2766,8 +2766,8 @@ void LIR_Assembler::emit_profile_type(LIR_OpProfileType* op) {
+     }
+ #endif
+     if (!no_conflict) {
+-      if (exact_klass == NULL || TypeEntries::is_type_none(current_klass)) {
+-        if (exact_klass != NULL) {
++      if (exact_klass == nullptr || TypeEntries::is_type_none(current_klass)) {
++        if (exact_klass != nullptr) {
+           __ mov_metadata(tmp, exact_klass->constant_encoding());
+         } else {
+           __ load_klass(tmp, tmp);
+@@ -2797,7 +2797,7 @@ void LIR_Assembler::emit_profile_type(LIR_OpProfileType* op) {
+           __ cbz(rscratch1, next);
+         }
+       } else {
+-        assert(ciTypeEntries::valid_ciklass(current_klass) != NULL &&
++        assert(ciTypeEntries::valid_ciklass(current_klass) != nullptr &&
+                ciTypeEntries::valid_ciklass(current_klass) != exact_klass, "conflict only");
+ 
+         __ ldr(tmp, mdo_addr);
+@@ -2822,7 +2822,7 @@ void LIR_Assembler::emit_profile_type(LIR_OpProfileType* op) {
+       }
+     } else {
+       // There's a single possible klass at this profile point
+-      assert(exact_klass != NULL, "should be");
++      assert(exact_klass != nullptr, "should be");
+       if (TypeEntries::is_type_none(current_klass)) {
+         __ mov_metadata(tmp, exact_klass->constant_encoding());
+         __ ldr(rscratch2, mdo_addr);
+@@ -2855,7 +2855,7 @@ void LIR_Assembler::emit_profile_type(LIR_OpProfileType* op) {
+         __ verify_klass_ptr(tmp);
+ #endif
+       } else {
+-        assert(ciTypeEntries::valid_ciklass(current_klass) != NULL &&
++        assert(ciTypeEntries::valid_ciklass(current_klass) != nullptr &&
+                ciTypeEntries::valid_ciklass(current_klass) != exact_klass, "inconsistent");
+ 
+         __ ldr(tmp, mdo_addr);
+@@ -2919,7 +2919,7 @@ void LIR_Assembler::rt_call(LIR_Opr result, address dest, const LIR_OprList* arg
+     __ blr(rscratch1);
+   }
+ 
+-  if (info != NULL) {
++  if (info != nullptr) {
+     add_call_info_here(info);
+   }
+ }
+diff --git a/src/hotspot/cpu/aarch64/c1_LIRAssembler_aarch64.hpp b/src/hotspot/cpu/aarch64/c1_LIRAssembler_aarch64.hpp
+index c31ad9b211c..8e00ca62d3e 100644
+--- a/src/hotspot/cpu/aarch64/c1_LIRAssembler_aarch64.hpp
++++ b/src/hotspot/cpu/aarch64/c1_LIRAssembler_aarch64.hpp
+@@ -60,7 +60,7 @@ friend class ArrayCopyStub;
+   void casw(Register addr, Register newval, Register cmpval);
+   void casl(Register addr, Register newval, Register cmpval);
+ 
+-  void poll_for_safepoint(relocInfo::relocType rtype, CodeEmitInfo* info = NULL);
++  void poll_for_safepoint(relocInfo::relocType rtype, CodeEmitInfo* info = nullptr);
+ 
+   static const int max_tableswitches = 20;
+   struct tableswitch switches[max_tableswitches];
+diff --git a/src/hotspot/cpu/aarch64/c1_LIRGenerator_aarch64.cpp b/src/hotspot/cpu/aarch64/c1_LIRGenerator_aarch64.cpp
+index 209f50efe8f..c0e25678e0a 100644
+--- a/src/hotspot/cpu/aarch64/c1_LIRGenerator_aarch64.cpp
++++ b/src/hotspot/cpu/aarch64/c1_LIRGenerator_aarch64.cpp
+@@ -106,11 +106,11 @@ LIR_Opr LIRGenerator::rlock_byte(BasicType type) {
+ 
+ 
+ bool LIRGenerator::can_store_as_constant(Value v, BasicType type) const {
+-  if (v->type()->as_IntConstant() != NULL) {
++  if (v->type()->as_IntConstant() != nullptr) {
+     return v->type()->as_IntConstant()->value() == 0L;
+-  } else if (v->type()->as_LongConstant() != NULL) {
++  } else if (v->type()->as_LongConstant() != nullptr) {
+     return v->type()->as_LongConstant()->value() == 0L;
+-  } else if (v->type()->as_ObjectConstant() != NULL) {
++  } else if (v->type()->as_ObjectConstant() != nullptr) {
+     return v->type()->as_ObjectConstant()->value()->is_null_object();
+   } else {
+     return false;
+@@ -119,11 +119,11 @@ bool LIRGenerator::can_store_as_constant(Value v, BasicType type) const {
+ 
+ bool LIRGenerator::can_inline_as_constant(Value v) const {
+   // FIXME: Just a guess
+-  if (v->type()->as_IntConstant() != NULL) {
++  if (v->type()->as_IntConstant() != nullptr) {
+     return Assembler::operand_valid_for_add_sub_immediate(v->type()->as_IntConstant()->value());
+-  } else if (v->type()->as_LongConstant() != NULL) {
++  } else if (v->type()->as_LongConstant() != nullptr) {
+     return v->type()->as_LongConstant()->value() == 0L;
+-  } else if (v->type()->as_ObjectConstant() != NULL) {
++  } else if (v->type()->as_ObjectConstant() != nullptr) {
+     return v->type()->as_ObjectConstant()->value()->is_null_object();
+   } else {
+     return false;
+@@ -230,7 +230,7 @@ LIR_Opr LIRGenerator::load_immediate(int x, BasicType type) {
+     }
+   } else {
+     ShouldNotReachHere();
+-    r = NULL;  // unreachable
++    r = nullptr;  // unreachable
+   }
+   return r;
+ }
+@@ -246,7 +246,7 @@ void LIRGenerator::increment_counter(address counter, BasicType type, int step)
+ 
+ 
+ void LIRGenerator::increment_counter(LIR_Address* addr, int step) {
+-  LIR_Opr imm = NULL;
++  LIR_Opr imm = nullptr;
+   switch(addr->type()) {
+   case T_INT:
+     imm = LIR_OprFact::intConst(step);
+@@ -322,7 +322,7 @@ void LIRGenerator::do_MonitorEnter(MonitorEnter* x) {
+     scratch = new_register(T_INT);
+   }
+ 
+-  CodeEmitInfo* info_for_exception = NULL;
++  CodeEmitInfo* info_for_exception = nullptr;
+   if (x->needs_null_check()) {
+     info_for_exception = state_for(x);
+   }
+@@ -474,7 +474,7 @@ void LIRGenerator::do_ArithmeticOp_Long(ArithmeticOp* x) {
+       }
+     }
+     rlock_result(x);
+-    arithmetic_op_long(x->op(), x->operand(), left.result(), right.result(), NULL);
++    arithmetic_op_long(x->op(), x->operand(), left.result(), right.result(), nullptr);
+   }
+ }
+ 
+@@ -520,9 +520,9 @@ void LIRGenerator::do_ArithmeticOp_Int(ArithmeticOp* x) {
+ 
+     LIR_Opr ill = LIR_OprFact::illegalOpr;
+     if (x->op() == Bytecodes::_irem) {
+-      __ irem(left_arg->result(), right_arg->result(), x->operand(), ill, NULL);
++      __ irem(left_arg->result(), right_arg->result(), x->operand(), ill, nullptr);
+     } else if (x->op() == Bytecodes::_idiv) {
+-      __ idiv(left_arg->result(), right_arg->result(), x->operand(), ill, NULL);
++      __ idiv(left_arg->result(), right_arg->result(), x->operand(), ill, nullptr);
+     }
+ 
+   } else if (x->op() == Bytecodes::_iadd || x->op() == Bytecodes::_isub) {
+@@ -555,7 +555,7 @@ void LIRGenerator::do_ArithmeticOp_Int(ArithmeticOp* x) {
+ void LIRGenerator::do_ArithmeticOp(ArithmeticOp* x) {
+   // when an operand with use count 1 is the left operand, then it is
+   // likely that no move for 2-operand-LIR-form is necessary
+-  if (x->is_commutative() && x->y()->as_Constant() == NULL && x->x()->use_count() > x->y()->use_count()) {
++  if (x->is_commutative() && x->y()->as_Constant() == nullptr && x->x()->use_count() > x->y()->use_count()) {
+     x->swap_operands();
+   }
+ 
+@@ -791,7 +791,7 @@ void LIRGenerator::do_LibmIntrinsic(Intrinsic* x) {
+   LIR_Opr calc_result = rlock_result(x);
+   LIR_Opr result_reg = result_register_for(x->type());
+ 
+-  CallingConvention* cc = NULL;
++  CallingConvention* cc = nullptr;
+ 
+   if (x->id() == vmIntrinsics::_dpow) {
+     LIRItem value1(x->argument_at(1), this);
+@@ -813,49 +813,49 @@ void LIRGenerator::do_LibmIntrinsic(Intrinsic* x) {
+ 
+   switch (x->id()) {
+     case vmIntrinsics::_dexp:
+-      if (StubRoutines::dexp() != NULL) {
++      if (StubRoutines::dexp() != nullptr) {
+         __ call_runtime_leaf(StubRoutines::dexp(), getThreadTemp(), result_reg, cc->args());
+       } else {
+         __ call_runtime_leaf(CAST_FROM_FN_PTR(address, SharedRuntime::dexp), getThreadTemp(), result_reg, cc->args());
+       }
+       break;
+     case vmIntrinsics::_dlog:
+-      if (StubRoutines::dlog() != NULL) {
++      if (StubRoutines::dlog() != nullptr) {
+         __ call_runtime_leaf(StubRoutines::dlog(), getThreadTemp(), result_reg, cc->args());
+       } else {
+         __ call_runtime_leaf(CAST_FROM_FN_PTR(address, SharedRuntime::dlog), getThreadTemp(), result_reg, cc->args());
+       }
+       break;
+     case vmIntrinsics::_dlog10:
+-      if (StubRoutines::dlog10() != NULL) {
++      if (StubRoutines::dlog10() != nullptr) {
+         __ call_runtime_leaf(StubRoutines::dlog10(), getThreadTemp(), result_reg, cc->args());
+       } else {
+         __ call_runtime_leaf(CAST_FROM_FN_PTR(address, SharedRuntime::dlog10), getThreadTemp(), result_reg, cc->args());
+       }
+       break;
+     case vmIntrinsics::_dpow:
+-      if (StubRoutines::dpow() != NULL) {
++      if (StubRoutines::dpow() != nullptr) {
+         __ call_runtime_leaf(StubRoutines::dpow(), getThreadTemp(), result_reg, cc->args());
+       } else {
+         __ call_runtime_leaf(CAST_FROM_FN_PTR(address, SharedRuntime::dpow), getThreadTemp(), result_reg, cc->args());
+       }
+       break;
+     case vmIntrinsics::_dsin:
+-      if (StubRoutines::dsin() != NULL) {
++      if (StubRoutines::dsin() != nullptr) {
+         __ call_runtime_leaf(StubRoutines::dsin(), getThreadTemp(), result_reg, cc->args());
+       } else {
+         __ call_runtime_leaf(CAST_FROM_FN_PTR(address, SharedRuntime::dsin), getThreadTemp(), result_reg, cc->args());
+       }
+       break;
+     case vmIntrinsics::_dcos:
+-      if (StubRoutines::dcos() != NULL) {
++      if (StubRoutines::dcos() != nullptr) {
+         __ call_runtime_leaf(StubRoutines::dcos(), getThreadTemp(), result_reg, cc->args());
+       } else {
+         __ call_runtime_leaf(CAST_FROM_FN_PTR(address, SharedRuntime::dcos), getThreadTemp(), result_reg, cc->args());
+       }
+       break;
+     case vmIntrinsics::_dtan:
+-      if (StubRoutines::dtan() != NULL) {
++      if (StubRoutines::dtan() != nullptr) {
+         __ call_runtime_leaf(StubRoutines::dtan(), getThreadTemp(), result_reg, cc->args());
+       } else {
+         __ call_runtime_leaf(CAST_FROM_FN_PTR(address, SharedRuntime::dtan), getThreadTemp(), result_reg, cc->args());
+@@ -1154,7 +1154,7 @@ void LIRGenerator::do_NewObjectArray(NewObjectArray* x) {
+   LIRItem length(x->length(), this);
+   // in case of patching (i.e., object class is not yet loaded), we need to reexecute the instruction
+   // and therefore provide the state before the parameters have been consumed
+-  CodeEmitInfo* patching_info = NULL;
++  CodeEmitInfo* patching_info = nullptr;
+   if (!x->klass()->is_loaded() || PatchALot) {
+     patching_info =  state_for(x, x->state_before());
+   }
+@@ -1187,14 +1187,14 @@ void LIRGenerator::do_NewObjectArray(NewObjectArray* x) {
+ void LIRGenerator::do_NewMultiArray(NewMultiArray* x) {
+   Values* dims = x->dims();
+   int i = dims->length();
+-  LIRItemList* items = new LIRItemList(i, i, NULL);
++  LIRItemList* items = new LIRItemList(i, i, nullptr);
+   while (i-- > 0) {
+     LIRItem* size = new LIRItem(dims->at(i), this);
+     items->at_put(i, size);
+   }
+ 
+   // Evaluate state_for early since it may emit code.
+-  CodeEmitInfo* patching_info = NULL;
++  CodeEmitInfo* patching_info = nullptr;
+   if (!x->klass()->is_loaded() || PatchALot) {
+     patching_info = state_for(x, x->state_before());
+ 
+@@ -1241,7 +1241,7 @@ void LIRGenerator::do_BlockBegin(BlockBegin* x) {
+ void LIRGenerator::do_CheckCast(CheckCast* x) {
+   LIRItem obj(x->obj(), this);
+ 
+-  CodeEmitInfo* patching_info = NULL;
++  CodeEmitInfo* patching_info = nullptr;
+   if (!x->klass()->is_loaded() || (PatchALot && !x->is_incompatible_class_change_check() && !x->is_invokespecial_receiver_check())) {
+     // must do this before locking the destination register as an oop register,
+     // and before the obj is loaded (the latter is for deoptimization)
+@@ -1256,10 +1256,10 @@ void LIRGenerator::do_CheckCast(CheckCast* x) {
+ 
+   CodeStub* stub;
+   if (x->is_incompatible_class_change_check()) {
+-    assert(patching_info == NULL, "can't patch this");
++    assert(patching_info == nullptr, "can't patch this");
+     stub = new SimpleExceptionStub(Runtime1::throw_incompatible_class_change_error_id, LIR_OprFact::illegalOpr, info_for_exception);
+   } else if (x->is_invokespecial_receiver_check()) {
+-    assert(patching_info == NULL, "can't patch this");
++    assert(patching_info == nullptr, "can't patch this");
+     stub = new DeoptimizeStub(info_for_exception,
+                               Deoptimization::Reason_class_check,
+                               Deoptimization::Action_none);
+@@ -1282,7 +1282,7 @@ void LIRGenerator::do_InstanceOf(InstanceOf* x) {
+ 
+   // result and test object may not be in same register
+   LIR_Opr reg = rlock_result(x);
+-  CodeEmitInfo* patching_info = NULL;
++  CodeEmitInfo* patching_info = nullptr;
+   if ((!x->klass()->is_loaded() || PatchALot)) {
+     // must do this before locking the destination register as an oop register
+     patching_info = state_for(x, x->state_before());
+diff --git a/src/hotspot/cpu/aarch64/c1_MacroAssembler_aarch64.cpp b/src/hotspot/cpu/aarch64/c1_MacroAssembler_aarch64.cpp
+index 3b17370304b..b42e2b0966c 100644
+--- a/src/hotspot/cpu/aarch64/c1_MacroAssembler_aarch64.cpp
++++ b/src/hotspot/cpu/aarch64/c1_MacroAssembler_aarch64.cpp
+@@ -97,7 +97,7 @@ int C1_MacroAssembler::lock_object(Register hdr, Register obj, Register disp_hdr
+   // displaced header address in the object header - if it is not the same, get the
+   // object header instead
+   lea(rscratch2, Address(obj, hdr_offset));
+-  cmpxchgptr(hdr, disp_hdr, rscratch2, rscratch1, done, /*fallthough*/NULL);
++  cmpxchgptr(hdr, disp_hdr, rscratch2, rscratch1, done, /*fallthough*/nullptr);
+   // if the object header was the same, we're done
+   // if the object header was not the same, it is now in the hdr register
+   // => test if it is a stack pointer into the same stack (recursive locking), i.e.:
+@@ -116,7 +116,7 @@ int C1_MacroAssembler::lock_object(Register hdr, Register obj, Register disp_hdr
+   sub(hdr, hdr, rscratch1);
+   ands(hdr, hdr, aligned_mask - os::vm_page_size());
+   // for recursive locking, the result is zero => save it in the displaced header
+-  // location (NULL in the displaced hdr location indicates recursive locking)
++  // location (null in the displaced hdr location indicates recursive locking)
+   str(hdr, Address(disp_hdr, 0));
+   // otherwise we don't care about the result and handle locking via runtime call
+   cbnz(hdr, slow_case);
+@@ -144,7 +144,7 @@ void C1_MacroAssembler::unlock_object(Register hdr, Register obj, Register disp_
+ 
+   // load displaced header
+   ldr(hdr, Address(disp_hdr, 0));
+-  // if the loaded hdr is NULL we had recursive locking
++  // if the loaded hdr is null we had recursive locking
+   // if we had recursive locking, we are done
+   cbz(hdr, done);
+   if (!UseBiasedLocking) {
+@@ -302,7 +302,7 @@ void C1_MacroAssembler::allocate_array(Register obj, Register len, Register t1,
+ 
+ void C1_MacroAssembler::inline_cache_check(Register receiver, Register iCache) {
+   verify_oop(receiver);
+-  // explicit NULL check not needed since load from [klass_offset] causes a trap
++  // explicit null check not needed since load from [klass_offset] causes a trap
+   // check against inline cache
+   assert(!MacroAssembler::needs_explicit_null_check(oopDesc::klass_offset_in_bytes()), "must add explicit null check");
+ 
+diff --git a/src/hotspot/cpu/aarch64/c1_MacroAssembler_aarch64.hpp b/src/hotspot/cpu/aarch64/c1_MacroAssembler_aarch64.hpp
+index e10968240db..ef13f4b5e8f 100644
+--- a/src/hotspot/cpu/aarch64/c1_MacroAssembler_aarch64.hpp
++++ b/src/hotspot/cpu/aarch64/c1_MacroAssembler_aarch64.hpp
+@@ -107,7 +107,7 @@ using MacroAssembler::null_check;
+   void invalidate_registers(bool inv_r0, bool inv_r19, bool inv_r2, bool inv_r3, bool inv_r4, bool inv_r5) PRODUCT_RETURN;
+ 
+   // This platform only uses signal-based null checks. The Label is not needed.
+-  void null_check(Register r, Label *Lnull = NULL) { MacroAssembler::null_check(r); }
++  void null_check(Register r, Label *Lnull = nullptr) { MacroAssembler::null_check(r); }
+ 
+   void load_parameter(int offset_in_words, Register reg);
+ 
+diff --git a/src/hotspot/cpu/aarch64/c1_Runtime1_aarch64.cpp b/src/hotspot/cpu/aarch64/c1_Runtime1_aarch64.cpp
+index e02989c1e9f..29e073004aa 100644
+--- a/src/hotspot/cpu/aarch64/c1_Runtime1_aarch64.cpp
++++ b/src/hotspot/cpu/aarch64/c1_Runtime1_aarch64.cpp
+@@ -369,7 +369,7 @@ OopMapSet* Runtime1::generate_handle_exception(StubID id, StubAssembler *sasm) {
+ 
+   // Save registers, if required.
+   OopMapSet* oop_maps = new OopMapSet();
+-  OopMap* oop_map = NULL;
++  OopMap* oop_map = nullptr;
+   switch (id) {
+   case forward_exception_id:
+     // We're handling an exception in the context of a compiled frame.
+@@ -536,7 +536,7 @@ OopMapSet* Runtime1::generate_patching(StubAssembler* sasm, address target) {
+   // Note: This number affects also the RT-Call in generate_handle_exception because
+   //       the oop-map is shared for all calls.
+   DeoptimizationBlob* deopt_blob = SharedRuntime::deopt_blob();
+-  assert(deopt_blob != NULL, "deoptimization blob must have been created");
++  assert(deopt_blob != nullptr, "deoptimization blob must have been created");
+ 
+   OopMap* oop_map = save_live_registers(sasm);
+ 
+@@ -610,8 +610,8 @@ OopMapSet* Runtime1::generate_code_for(StubID id, StubAssembler* sasm) {
+   bool save_fpu_registers = true;
+ 
+   // stub code & info for the different stubs
+-  OopMapSet* oop_maps = NULL;
+-  OopMap* oop_map = NULL;
++  OopMapSet* oop_maps = nullptr;
++  OopMap* oop_map = nullptr;
+   switch (id) {
+     {
+     case forward_exception_id:
+@@ -923,7 +923,7 @@ OopMapSet* Runtime1::generate_code_for(StubID id, StubAssembler* sasm) {
+         __ ldp(r4, r0, Address(sp, (sup_k_off) * VMRegImpl::stack_slot_size));
+ 
+         Label miss;
+-        __ check_klass_subtype_slow_path(r4, r0, r2, r5, NULL, &miss);
++        __ check_klass_subtype_slow_path(r4, r0, r2, r5, nullptr, &miss);
+ 
+         // fallthrough on success:
+         __ mov(rscratch1, 1);
+@@ -993,7 +993,7 @@ OopMapSet* Runtime1::generate_code_for(StubID id, StubAssembler* sasm) {
+         oop_maps->add_gc_map(call_offset, oop_map);
+         restore_live_registers(sasm);
+         DeoptimizationBlob* deopt_blob = SharedRuntime::deopt_blob();
+-        assert(deopt_blob != NULL, "deoptimization blob must have been created");
++        assert(deopt_blob != nullptr, "deoptimization blob must have been created");
+         __ leave();
+         __ far_jump(RuntimeAddress(deopt_blob->unpack_with_reexecution()));
+       }
+@@ -1080,7 +1080,7 @@ OopMapSet* Runtime1::generate_code_for(StubID id, StubAssembler* sasm) {
+         restore_live_registers(sasm);
+         __ leave();
+         DeoptimizationBlob* deopt_blob = SharedRuntime::deopt_blob();
+-        assert(deopt_blob != NULL, "deoptimization blob must have been created");
++        assert(deopt_blob != nullptr, "deoptimization blob must have been created");
+ 
+         __ far_jump(RuntimeAddress(deopt_blob->unpack_with_reexecution()));
+       }
+diff --git a/src/hotspot/cpu/aarch64/c2_MacroAssembler_aarch64.cpp b/src/hotspot/cpu/aarch64/c2_MacroAssembler_aarch64.cpp
+index 9a8d8c76253..dbec0c386f4 100644
+--- a/src/hotspot/cpu/aarch64/c2_MacroAssembler_aarch64.cpp
++++ b/src/hotspot/cpu/aarch64/c2_MacroAssembler_aarch64.cpp
+@@ -285,16 +285,16 @@ void C2_MacroAssembler::string_indexof(Register str2, Register str1,
+     cmp(cnt1, (u1)16); // small patterns still should be handled by simple algorithm
+     br(LT, LINEAR_MEDIUM);
+     mov(result, zr);
+-    RuntimeAddress stub = NULL;
++    RuntimeAddress stub = nullptr;
+     if (isL) {
+       stub = RuntimeAddress(StubRoutines::aarch64::string_indexof_linear_ll());
+-      assert(stub.target() != NULL, "string_indexof_linear_ll stub has not been generated");
++      assert(stub.target() != nullptr, "string_indexof_linear_ll stub has not been generated");
+     } else if (str1_isL) {
+       stub = RuntimeAddress(StubRoutines::aarch64::string_indexof_linear_ul());
+-       assert(stub.target() != NULL, "string_indexof_linear_ul stub has not been generated");
++       assert(stub.target() != nullptr, "string_indexof_linear_ul stub has not been generated");
+     } else {
+       stub = RuntimeAddress(StubRoutines::aarch64::string_indexof_linear_uu());
+-      assert(stub.target() != NULL, "string_indexof_linear_uu stub has not been generated");
++      assert(stub.target() != nullptr, "string_indexof_linear_uu stub has not been generated");
+     }
+     trampoline_call(stub);
+     b(DONE);
+@@ -767,7 +767,7 @@ void C2_MacroAssembler::string_compare(Register str1, Register str2,
+   }
+ 
+   bind(STUB);
+-    RuntimeAddress stub = NULL;
++    RuntimeAddress stub = nullptr;
+     switch(ae) {
+       case StrIntrinsicNode::LL:
+         stub = RuntimeAddress(StubRoutines::aarch64::compare_long_string_LL());
+@@ -784,7 +784,7 @@ void C2_MacroAssembler::string_compare(Register str1, Register str2,
+       default:
+         ShouldNotReachHere();
+      }
+-    assert(stub.target() != NULL, "compare_long_string stub has not been generated");
++    assert(stub.target() != nullptr, "compare_long_string stub has not been generated");
+     trampoline_call(stub);
+     b(DONE);
+ 
+diff --git a/src/hotspot/cpu/aarch64/c2_safepointPollStubTable_aarch64.cpp b/src/hotspot/cpu/aarch64/c2_safepointPollStubTable_aarch64.cpp
+index fb36406fbde..a3a6c244da2 100644
+--- a/src/hotspot/cpu/aarch64/c2_safepointPollStubTable_aarch64.cpp
++++ b/src/hotspot/cpu/aarch64/c2_safepointPollStubTable_aarch64.cpp
+@@ -31,7 +31,7 @@
+ 
+ #define __ masm.
+ void C2SafepointPollStubTable::emit_stub_impl(MacroAssembler& masm, C2SafepointPollStub* entry) const {
+-  assert(SharedRuntime::polling_page_return_handler_blob() != NULL,
++  assert(SharedRuntime::polling_page_return_handler_blob() != nullptr,
+          "polling page return stub not created yet");
+   address stub = SharedRuntime::polling_page_return_handler_blob()->entry_point();
+ 
+diff --git a/src/hotspot/cpu/aarch64/compiledIC_aarch64.cpp b/src/hotspot/cpu/aarch64/compiledIC_aarch64.cpp
+index e922fc1cd22..8b75af3ee87 100644
+--- a/src/hotspot/cpu/aarch64/compiledIC_aarch64.cpp
++++ b/src/hotspot/cpu/aarch64/compiledIC_aarch64.cpp
+@@ -44,7 +44,7 @@ address CompiledStaticCall::emit_to_interp_stub(CodeBuffer &cbuf, address mark)
+   // mov rmethod, 0
+   // jmp -4 # to self
+ 
+-  if (mark == NULL) {
++  if (mark == nullptr) {
+     mark = cbuf.insts_mark();  // Get mark within main instrs section.
+   }
+ 
+@@ -54,8 +54,8 @@ address CompiledStaticCall::emit_to_interp_stub(CodeBuffer &cbuf, address mark)
+ 
+   address base = __ start_a_stub(to_interp_stub_size());
+   int offset = __ offset();
+-  if (base == NULL) {
+-    return NULL;  // CodeBuffer::expand failed
++  if (base == nullptr) {
++    return nullptr;  // CodeBuffer::expand failed
+   }
+   // static stub relocation stores the instruction address of the call
+   __ relocate(static_stub_Relocation::spec(mark));
+@@ -89,7 +89,7 @@ int CompiledStaticCall::reloc_to_interp_stub() {
+ 
+ void CompiledDirectStaticCall::set_to_interpreted(const methodHandle& callee, address entry) {
+   address stub = find_stub();
+-  guarantee(stub != NULL, "stub not found");
++  guarantee(stub != nullptr, "stub not found");
+ 
+   if (TraceICs) {
+     ResourceMark rm;
+@@ -118,7 +118,7 @@ void CompiledDirectStaticCall::set_to_interpreted(const methodHandle& callee, ad
+ void CompiledDirectStaticCall::set_stub_to_clean(static_stub_Relocation* static_stub) {
+   // Reset stub.
+   address stub = static_stub->addr();
+-  assert(stub != NULL, "stub not found");
++  assert(stub != nullptr, "stub not found");
+   assert(CompiledICLocker::is_safe(stub), "mt unsafe call");
+   // Creation also verifies the object.
+   NativeMovConstReg* method_holder
+@@ -139,7 +139,7 @@ void CompiledDirectStaticCall::verify() {
+ 
+   // Verify stub.
+   address stub = find_stub();
+-  assert(stub != NULL, "no stub found for static call");
++  assert(stub != nullptr, "no stub found for static call");
+   // Creation also verifies the object.
+   NativeMovConstReg* method_holder
+     = nativeMovConstReg_at(stub + NativeInstruction::instruction_size);
+diff --git a/src/hotspot/cpu/aarch64/disassembler_aarch64.hpp b/src/hotspot/cpu/aarch64/disassembler_aarch64.hpp
+index 4c858919abd..efd1a5b4528 100644
+--- a/src/hotspot/cpu/aarch64/disassembler_aarch64.hpp
++++ b/src/hotspot/cpu/aarch64/disassembler_aarch64.hpp
+@@ -35,7 +35,7 @@
+   }
+ 
+   // Returns address of n-th instruction preceding addr,
+-  // NULL if no preceding instruction can be found.
++  // nullptr if no preceding instruction can be found.
+   // On ARM(aarch64), we assume a constant instruction length.
+   // It might be beneficial to check "is_readable" as we do on ppc and s390.
+   static address find_prev_instr(address addr, int n_instr) {
+@@ -47,7 +47,7 @@
+   // the perfect job. In those cases, decode_instruction0 may kick in
+   // and do it right.
+   // If nothing had to be done, just return "here", otherwise return "here + instr_len(here)"
+-  static address decode_instruction0(address here, outputStream* st, address virtual_begin = NULL) {
++  static address decode_instruction0(address here, outputStream* st, address virtual_begin = nullptr) {
+     return here;
+   }
+ 
+diff --git a/src/hotspot/cpu/aarch64/frame_aarch64.cpp b/src/hotspot/cpu/aarch64/frame_aarch64.cpp
+index 418f2c3fe1c..9e596fb51c9 100644
+--- a/src/hotspot/cpu/aarch64/frame_aarch64.cpp
++++ b/src/hotspot/cpu/aarch64/frame_aarch64.cpp
+@@ -93,7 +93,7 @@ bool frame::safe_for_sender(JavaThread *thread) {
+   // to construct the sender and do some validation of it. This goes a long way
+   // toward eliminating issues when we get in frame construction code
+ 
+-  if (_cb != NULL ) {
++  if (_cb != nullptr ) {
+ 
+     // First check if frame is complete and tester is reliable
+     // Unfortunately we can only check frame complete for runtime stubs and nmethod
+@@ -117,10 +117,10 @@ bool frame::safe_for_sender(JavaThread *thread) {
+       return fp_safe && is_entry_frame_valid(thread);
+     }
+ 
+-    intptr_t* sender_sp = NULL;
+-    intptr_t* sender_unextended_sp = NULL;
+-    address   sender_pc = NULL;
+-    intptr_t* saved_fp =  NULL;
++    intptr_t* sender_sp = nullptr;
++    intptr_t* sender_unextended_sp = nullptr;
++    address   sender_pc = nullptr;
++    intptr_t* saved_fp =  nullptr;
+ 
+     if (is_interpreted_frame()) {
+       // fp must be safe
+@@ -178,7 +178,7 @@ bool frame::safe_for_sender(JavaThread *thread) {
+ 
+     // We must always be able to find a recognizable pc
+     CodeBlob* sender_blob = CodeCache::find_blob_unsafe(sender_pc);
+-    if (sender_pc == NULL ||  sender_blob == NULL) {
++    if (sender_pc == nullptr ||  sender_blob == nullptr) {
+       return false;
+     }
+ 
+@@ -214,7 +214,7 @@ bool frame::safe_for_sender(JavaThread *thread) {
+     }
+ 
+     CompiledMethod* nm = sender_blob->as_compiled_method_or_null();
+-    if (nm != NULL) {
++    if (nm != nullptr) {
+       if (nm->is_deopt_mh_entry(sender_pc) || nm->is_deopt_entry(sender_pc) ||
+           nm->method()->is_method_handle_intrinsic()) {
+         return false;
+@@ -256,7 +256,7 @@ bool frame::safe_for_sender(JavaThread *thread) {
+ 
+   // Will the pc we fetch be non-zero (which we'll find at the oldest frame)
+ 
+-  if ( (address) this->fp()[return_addr_offset] == NULL) return false;
++  if ( (address) this->fp()[return_addr_offset] == nullptr) return false;
+ 
+ 
+   // could try and do some more potential verification of native frame if we could think of some...
+@@ -280,7 +280,7 @@ void frame::patch_pc(Thread* thread, address pc) {
+   assert(_pc == *pc_addr || pc == *pc_addr, "must be");
+   *pc_addr = pc;
+   address original_pc = CompiledMethod::get_deopt_original_pc(this);
+-  if (original_pc != NULL) {
++  if (original_pc != nullptr) {
+     assert(original_pc == _pc, "expected original PC to be stored before patching");
+     _deopt_state = is_deoptimized;
+     // leave _pc as is
+@@ -342,7 +342,7 @@ void frame::interpreter_frame_set_last_sp(intptr_t* sp) {
+ }
+ 
+ frame frame::sender_for_entry_frame(RegisterMap* map) const {
+-  assert(map != NULL, "map must be set");
++  assert(map != nullptr, "map must be set");
+   // Java frame called from C; skip all C frames and return top C
+   // frame of that chunk as the sender
+   JavaFrameAnchor* jfa = entry_frame_call_wrapper()->anchor();
+@@ -400,9 +400,9 @@ void frame::adjust_unextended_sp() {
+   // as any other call site. Therefore, no special action is needed when we are
+   // returning to any of these call sites.
+ 
+-  if (_cb != NULL) {
++  if (_cb != nullptr) {
+     CompiledMethod* sender_cm = _cb->as_compiled_method_or_null();
+-    if (sender_cm != NULL) {
++    if (sender_cm != nullptr) {
+       // If the sender PC is a deoptimization point, get the original PC.
+       if (sender_cm->is_deopt_entry(_pc) ||
+           sender_cm->is_deopt_mh_entry(_pc)) {
+@@ -480,7 +480,7 @@ frame frame::sender_for_compiled_frame(RegisterMap* map) const {
+     // For C1, the runtime stub might not have oop maps, so set this flag
+     // outside of update_register_map.
+     map->set_include_argument_oops(_cb->caller_must_gc_arguments(map->thread()));
+-    if (_cb->oop_maps() != NULL) {
++    if (_cb->oop_maps() != nullptr) {
+       OopMapSet::update_register_map(this, map);
+     }
+ 
+@@ -509,7 +509,7 @@ frame frame::sender_raw(RegisterMap* map) const {
+ 
+   // This test looks odd: why is it not is_compiled_frame() ?  That's
+   // because stubs also have OOP maps.
+-  if (_cb != NULL) {
++  if (_cb != nullptr) {
+     return sender_for_compiled_frame(map);
+   }
+ 
+@@ -611,7 +611,7 @@ BasicType frame::interpreter_frame_result(oop* oop_result, jvalue* value_result)
+         obj = cast_to_oop(at(interpreter_frame_oop_temp_offset));
+       } else {
+         oop* obj_p = (oop*)tos_addr;
+-        obj = (obj_p == NULL) ? (oop)NULL : *obj_p;
++        obj = (obj_p == nullptr) ? (oop)nullptr : *obj_p;
+       }
+       assert(Universe::is_in_heap_or_null(obj), "sanity check");
+       *oop_result = obj;
+@@ -663,11 +663,11 @@ void frame::describe_pd(FrameValues& values, int frame_no) {
+ 
+ intptr_t *frame::initial_deoptimization_info() {
+   // Not used on aarch64, but we must return something.
+-  return NULL;
++  return nullptr;
+ }
+ 
+ intptr_t* frame::real_fp() const {
+-  if (_cb != NULL) {
++  if (_cb != nullptr) {
+     // use the frame size if valid
+     int size = _cb->frame_size();
+     if (size > 0) {
+@@ -754,7 +754,7 @@ void internal_pf(uintptr_t sp, uintptr_t fp, uintptr_t pc, uintptr_t bcx) {
+       printf("not a Method\n");
+   } else {
+     CodeBlob *cb = CodeCache::find_blob((address)pc);
+-    if (cb != NULL) {
++    if (cb != nullptr) {
+       if (cb->is_nmethod()) {
+         ResourceMark rm;
+         nmethod* nm = (nmethod*)cb;
+@@ -815,11 +815,11 @@ void frame::pd_ps() {}
+ 
+ void JavaFrameAnchor::make_walkable() {
+   // last frame set?
+-  if (last_Java_sp() == NULL) return;
++  if (last_Java_sp() == nullptr) return;
+   // already walkable?
+   if (walkable()) return;
+-  vmassert(last_Java_sp() != NULL, "not called from Java code?");
+-  vmassert(last_Java_pc() == NULL, "already walkable");
++  vmassert(last_Java_sp() != nullptr, "not called from Java code?");
++  vmassert(last_Java_pc() == nullptr, "already walkable");
+   _last_Java_pc = (address)_last_Java_sp[-1];
+   vmassert(walkable(), "something went wrong");
+ }
+diff --git a/src/hotspot/cpu/aarch64/frame_aarch64.inline.hpp b/src/hotspot/cpu/aarch64/frame_aarch64.inline.hpp
+index ad2f3c0b691..f495f1ccee1 100644
+--- a/src/hotspot/cpu/aarch64/frame_aarch64.inline.hpp
++++ b/src/hotspot/cpu/aarch64/frame_aarch64.inline.hpp
+@@ -35,11 +35,11 @@
+ // Constructors:
+ 
+ inline frame::frame() {
+-  _pc = NULL;
+-  _sp = NULL;
+-  _unextended_sp = NULL;
+-  _fp = NULL;
+-  _cb = NULL;
++  _pc = nullptr;
++  _sp = nullptr;
++  _unextended_sp = nullptr;
++  _fp = nullptr;
++  _cb = nullptr;
+   _deopt_state = unknown;
+ }
+ 
+@@ -53,12 +53,12 @@ inline void frame::init(intptr_t* sp, intptr_t* fp, address pc) {
+   _unextended_sp = sp;
+   _fp = fp;
+   _pc = pc;
+-  assert(pc != NULL, "no pc?");
++  assert(pc != nullptr, "no pc?");
+   _cb = CodeCache::find_blob(pc);
+   adjust_unextended_sp();
+ 
+   address original_pc = CompiledMethod::get_deopt_original_pc(this);
+-  if (original_pc != NULL) {
++  if (original_pc != nullptr) {
+     _pc = original_pc;
+     _deopt_state = is_deoptimized;
+   } else {
+@@ -78,12 +78,12 @@ inline frame::frame(intptr_t* sp, intptr_t* unextended_sp, intptr_t* fp, address
+   _unextended_sp = unextended_sp;
+   _fp = fp;
+   _pc = pc;
+-  assert(pc != NULL, "no pc?");
++  assert(pc != nullptr, "no pc?");
+   _cb = CodeCache::find_blob(pc);
+   adjust_unextended_sp();
+ 
+   address original_pc = CompiledMethod::get_deopt_original_pc(this);
+-  if (original_pc != NULL) {
++  if (original_pc != nullptr) {
+     _pc = original_pc;
+     assert(_cb->as_compiled_method()->insts_contains_inclusive(_pc),
+            "original PC must be in the main code section of the the compiled method (or must be immediately following it)");
+@@ -110,13 +110,13 @@ inline frame::frame(intptr_t* sp, intptr_t* fp) {
+   // call a specilaized frame constructor instead of this one.
+   // Then we could use the assert below. However this assert is of somewhat dubious
+   // value.
+-  // assert(_pc != NULL, "no pc?");
++  // assert(_pc != nullptr, "no pc?");
+ 
+   _cb = CodeCache::find_blob(_pc);
+   adjust_unextended_sp();
+ 
+   address original_pc = CompiledMethod::get_deopt_original_pc(this);
+-  if (original_pc != NULL) {
++  if (original_pc != nullptr) {
+     _pc = original_pc;
+     _deopt_state = is_deoptimized;
+   } else {
+@@ -136,19 +136,19 @@ inline bool frame::equal(frame other) const {
+ }
+ 
+ // Return unique id for this frame. The id must have a value where we can distinguish
+-// identity and younger/older relationship. NULL represents an invalid (incomparable)
++// identity and younger/older relationship. null represents an invalid (incomparable)
+ // frame.
+ inline intptr_t* frame::id(void) const { return unextended_sp(); }
+ 
+ // Return true if the frame is older (less recent activation) than the frame represented by id
+-inline bool frame::is_older(intptr_t* id) const   { assert(this->id() != NULL && id != NULL, "NULL frame id");
++inline bool frame::is_older(intptr_t* id) const   { assert(this->id() != nullptr && id != nullptr, "null frame id");
+                                                     return this->id() > id ; }
+ 
+ inline intptr_t* frame::link() const              { return (intptr_t*) *(intptr_t **)addr_at(link_offset); }
+ 
+ inline intptr_t* frame::link_or_null() const {
+   intptr_t** ptr = (intptr_t **)addr_at(link_offset);
+-  return os::is_readable_pointer(ptr) ? *ptr : NULL;
++  return os::is_readable_pointer(ptr) ? *ptr : nullptr;
+ }
+ 
+ inline intptr_t* frame::unextended_sp() const     { return _unextended_sp; }
+@@ -199,7 +199,7 @@ inline oop* frame::interpreter_frame_mirror_addr() const {
+ // top of expression stack
+ inline intptr_t* frame::interpreter_frame_tos_address() const {
+   intptr_t* last_sp = interpreter_frame_last_sp();
+-  if (last_sp == NULL) {
++  if (last_sp == nullptr) {
+     return sp();
+   } else {
+     // sp() may have been extended or shrunk by an adapter.  At least
+@@ -239,14 +239,14 @@ inline JavaCallWrapper** frame::entry_frame_call_wrapper_addr() const {
+ 
+ inline oop frame::saved_oop_result(RegisterMap* map) const {
+   oop* result_adr = (oop *)map->location(r0->as_VMReg());
+-  guarantee(result_adr != NULL, "bad register save location");
++  guarantee(result_adr != nullptr, "bad register save location");
+ 
+   return (*result_adr);
+ }
+ 
+ inline void frame::set_saved_oop_result(RegisterMap* map, oop obj) {
+   oop* result_adr = (oop *)map->location(r0->as_VMReg());
+-  guarantee(result_adr != NULL, "bad register save location");
++  guarantee(result_adr != nullptr, "bad register save location");
+ 
+   *result_adr = obj;
+ }
+diff --git a/src/hotspot/cpu/aarch64/gc/g1/g1BarrierSetAssembler_aarch64.cpp b/src/hotspot/cpu/aarch64/gc/g1/g1BarrierSetAssembler_aarch64.cpp
+index f72e8b3f363..6a3ab952e70 100644
+--- a/src/hotspot/cpu/aarch64/gc/g1/g1BarrierSetAssembler_aarch64.cpp
++++ b/src/hotspot/cpu/aarch64/gc/g1/g1BarrierSetAssembler_aarch64.cpp
+@@ -163,7 +163,7 @@ void G1BarrierSetAssembler::g1_write_barrier_pre(MacroAssembler* masm,
+ 
+   // Calling the runtime using the regular call_VM_leaf mechanism generates
+   // code (generated by InterpreterMacroAssember::call_VM_leaf_base)
+-  // that checks that the *(rfp+frame::interpreter_frame_last_sp) == NULL.
++  // that checks that the *(rfp+frame::interpreter_frame_last_sp) == nullptr.
+   //
+   // If we care generating the pre-barrier without a frame (e.g. in the
+   // intrinsified Reference.get() routine) then ebp might be pointing to
+@@ -214,11 +214,11 @@ void G1BarrierSetAssembler::g1_write_barrier_post(MacroAssembler* masm,
+   __ lsr(tmp, tmp, HeapRegion::LogOfHRGrainBytes);
+   __ cbz(tmp, done);
+ 
+-  // crosses regions, storing NULL?
++  // crosses regions, storing null?
+ 
+   __ cbz(new_val, done);
+ 
+-  // storing region crossing non-NULL, is card already dirty?
++  // storing region crossing non-null, is card already dirty?
+ 
+   const Register card_addr = tmp;
+ 
+@@ -238,7 +238,7 @@ void G1BarrierSetAssembler::g1_write_barrier_post(MacroAssembler* masm,
+   __ ldrb(tmp2, Address(card_addr));
+   __ cbzw(tmp2, done);
+ 
+-  // storing a region crossing, non-NULL oop, card is clean.
++  // storing a region crossing, non-null oop, card is clean.
+   // dirty card and log.
+ 
+   __ strb(zr, Address(card_addr));
+@@ -429,7 +429,7 @@ void G1BarrierSetAssembler::generate_c1_post_barrier_runtime_stub(StubAssembler*
+   Label done;
+   Label runtime;
+ 
+-  // At this point we know new_value is non-NULL and the new_value crosses regions.
++  // At this point we know new_value is non-null and the new_value crosses regions.
+   // Must check to see if card is already dirty
+ 
+   const Register thread = rthread;
+@@ -456,7 +456,7 @@ void G1BarrierSetAssembler::generate_c1_post_barrier_runtime_stub(StubAssembler*
+   __ ldrb(rscratch1, Address(byte_map_base, card_offset));
+   __ cbzw(rscratch1, done);
+ 
+-  // storing region crossing non-NULL, card is clean.
++  // storing region crossing non-null, card is clean.
+   // dirty card and log.
+   __ strb(zr, Address(byte_map_base, card_offset));
+ 
+diff --git a/src/hotspot/cpu/aarch64/gc/shared/barrierSetAssembler_aarch64.cpp b/src/hotspot/cpu/aarch64/gc/shared/barrierSetAssembler_aarch64.cpp
+index a4a2b142039..8ec853b43fa 100644
+--- a/src/hotspot/cpu/aarch64/gc/shared/barrierSetAssembler_aarch64.cpp
++++ b/src/hotspot/cpu/aarch64/gc/shared/barrierSetAssembler_aarch64.cpp
+@@ -235,7 +235,7 @@ void BarrierSetAssembler::incr_allocated_bytes(MacroAssembler* masm,
+ void BarrierSetAssembler::nmethod_entry_barrier(MacroAssembler* masm) {
+   BarrierSetNMethod* bs_nm = BarrierSet::barrier_set()->barrier_set_nmethod();
+ 
+-  if (bs_nm == NULL) {
++  if (bs_nm == nullptr) {
+     return;
+   }
+ 
+@@ -264,7 +264,7 @@ void BarrierSetAssembler::nmethod_entry_barrier(MacroAssembler* masm) {
+ 
+ void BarrierSetAssembler::c2i_entry_barrier(MacroAssembler* masm) {
+   BarrierSetNMethod* bs = BarrierSet::barrier_set()->barrier_set_nmethod();
+-  if (bs == NULL) {
++  if (bs == nullptr) {
+     return;
+   }
+ 
+diff --git a/src/hotspot/cpu/aarch64/gc/shenandoah/shenandoahBarrierSetAssembler_aarch64.cpp b/src/hotspot/cpu/aarch64/gc/shenandoah/shenandoahBarrierSetAssembler_aarch64.cpp
+index 77e9161aeea..920dd7f57b1 100644
+--- a/src/hotspot/cpu/aarch64/gc/shenandoah/shenandoahBarrierSetAssembler_aarch64.cpp
++++ b/src/hotspot/cpu/aarch64/gc/shenandoah/shenandoahBarrierSetAssembler_aarch64.cpp
+@@ -156,7 +156,7 @@ void ShenandoahBarrierSetAssembler::satb_write_barrier_pre(MacroAssembler* masm,
+ 
+   // Calling the runtime using the regular call_VM_leaf mechanism generates
+   // code (generated by InterpreterMacroAssember::call_VM_leaf_base)
+-  // that checks that the *(rfp+frame::interpreter_frame_last_sp) == NULL.
++  // that checks that the *(rfp+frame::interpreter_frame_last_sp) == nullptr.
+   //
+   // If we care generating the pre-barrier without a frame (e.g. in the
+   // intrinsified Reference.get() routine) then ebp might be pointing to
+@@ -445,7 +445,7 @@ void ShenandoahBarrierSetAssembler::try_resolve_jobject_in_native(MacroAssembler
+ //  b) A parallel thread may heal the contents of addr, replacing a
+ //     from-space pointer held in addr with the to-space pointer
+ //     representing the new location of the object.
+-// Upon entry to cmpxchg_oop, it is assured that new_val equals NULL
++// Upon entry to cmpxchg_oop, it is assured that new_val equals null
+ // or it refers to an object that is not being evacuated out of
+ // from-space, or it refers to the to-space version of an object that
+ // is being evacuated out of from-space.
+diff --git a/src/hotspot/cpu/aarch64/icBuffer_aarch64.cpp b/src/hotspot/cpu/aarch64/icBuffer_aarch64.cpp
+index 7d0483fb35c..de0a3ff139f 100644
+--- a/src/hotspot/cpu/aarch64/icBuffer_aarch64.cpp
++++ b/src/hotspot/cpu/aarch64/icBuffer_aarch64.cpp
+@@ -47,7 +47,7 @@ void InlineCacheBuffer::assemble_ic_buffer_code(address code_begin, void* cached
+   // because
+   // (1) the value is old (i.e., doesn't matter for scavenges)
+   // (2) these ICStubs are removed *before* a GC happens, so the roots disappear
+-  // assert(cached_value == NULL || cached_oop->is_perm(), "must be perm oop");
++  // assert(cached_value == nullptr || cached_oop->is_perm(), "must be perm oop");
+ 
+   address start = __ pc();
+   Label l;
+diff --git a/src/hotspot/cpu/aarch64/icache_aarch64.cpp b/src/hotspot/cpu/aarch64/icache_aarch64.cpp
+index 63b92247b6c..2bf8673b489 100644
+--- a/src/hotspot/cpu/aarch64/icache_aarch64.cpp
++++ b/src/hotspot/cpu/aarch64/icache_aarch64.cpp
+@@ -29,7 +29,7 @@
+ void ICacheStubGenerator::generate_icache_flush(
+                 ICache::flush_icache_stub_t* flush_icache_stub) {
+   // Give anyone who calls this a surprise
+-  *flush_icache_stub = (ICache::flush_icache_stub_t)NULL;
++  *flush_icache_stub = (ICache::flush_icache_stub_t)nullptr;
+ }
+ 
+ void ICache::initialize() {}
+diff --git a/src/hotspot/cpu/aarch64/interp_masm_aarch64.cpp b/src/hotspot/cpu/aarch64/interp_masm_aarch64.cpp
+index 31076a35c4f..109c64436f5 100644
+--- a/src/hotspot/cpu/aarch64/interp_masm_aarch64.cpp
++++ b/src/hotspot/cpu/aarch64/interp_masm_aarch64.cpp
+@@ -141,7 +141,7 @@ void InterpreterMacroAssembler::check_and_handle_earlyret(Register java_thread)
+   if (JvmtiExport::can_force_early_return()) {
+     Label L;
+     ldr(rscratch1, Address(rthread, JavaThread::jvmti_thread_state_offset()));
+-    cbz(rscratch1, L); // if (thread->jvmti_thread_state() == NULL) exit;
++    cbz(rscratch1, L); // if (thread->jvmti_thread_state() == nullptr) exit;
+ 
+     // Initiate earlyret handling only if it is not already being processed.
+     // If the flag has the earlyret_processing bit set, it means that this code
+@@ -778,7 +778,7 @@ void InterpreterMacroAssembler::lock_object(Register lock_reg)
+       b(done);
+       bind(fail);
+     } else {
+-      cmpxchg_obj_header(swap_reg, lock_reg, obj_reg, rscratch1, done, /*fallthrough*/NULL);
++      cmpxchg_obj_header(swap_reg, lock_reg, obj_reg, rscratch1, done, /*fallthrough*/nullptr);
+     }
+ 
+     // Fast check for recursive lock.
+@@ -884,7 +884,7 @@ void InterpreterMacroAssembler::unlock_object(Register lock_reg)
+     cbz(header_reg, done);
+ 
+     // Atomic swap back the old header
+-    cmpxchg_obj_header(swap_reg, header_reg, obj_reg, rscratch1, done, /*fallthrough*/NULL);
++    cmpxchg_obj_header(swap_reg, header_reg, obj_reg, rscratch1, done, /*fallthrough*/nullptr);
+ 
+     // Call the runtime routine for slow case.
+     str(obj_reg, Address(lock_reg, BasicObjectLock::obj_offset_in_bytes())); // restore obj
+@@ -909,7 +909,7 @@ void InterpreterMacroAssembler::set_method_data_pointer_for_bcp() {
+   Label set_mdp;
+   stp(r0, r1, Address(pre(sp, -2 * wordSize)));
+ 
+-  // Test MDO to avoid the call if it is NULL.
++  // Test MDO to avoid the call if it is null.
+   ldr(r0, Address(rmethod, in_bytes(Method::method_data_offset())));
+   cbz(r0, set_mdp);
+   call_VM_leaf(CAST_FROM_FN_PTR(address, InterpreterRuntime::bcp_to_di), rmethod, rbcp);
+@@ -1300,7 +1300,7 @@ void InterpreterMacroAssembler::record_item_in_profile_helper(Register item, Reg
+   }
+ 
+   // In the fall-through case, we found no matching item, but we
+-  // observed the item[start_row] is NULL.
++  // observed the item[start_row] is null.
+ 
+   // Fill in the item field and increment the count.
+   int item_offset = in_bytes(item_offset_fn(start_row));
+@@ -1316,13 +1316,13 @@ void InterpreterMacroAssembler::record_item_in_profile_helper(Register item, Reg
+ // Example state machine code for three profile rows:
+ //   // main copy of decision tree, rooted at row[1]
+ //   if (row[0].rec == rec) { row[0].incr(); goto done; }
+-//   if (row[0].rec != NULL) {
++//   if (row[0].rec != nullptr) {
+ //     // inner copy of decision tree, rooted at row[1]
+ //     if (row[1].rec == rec) { row[1].incr(); goto done; }
+-//     if (row[1].rec != NULL) {
++//     if (row[1].rec != nullptr) {
+ //       // degenerate decision tree, rooted at row[2]
+ //       if (row[2].rec == rec) { row[2].incr(); goto done; }
+-//       if (row[2].rec != NULL) { count.incr(); goto done; } // overflow
++//       if (row[2].rec != nullptr) { count.incr(); goto done; } // overflow
+ //       row[2].init(rec); goto done;
+ //     } else {
+ //       // remember row[1] is empty
+@@ -1596,7 +1596,7 @@ void InterpreterMacroAssembler::call_VM_leaf_base(address entry_point,
+     ldr(rscratch1, Address(rfp, frame::interpreter_frame_last_sp_offset * wordSize));
+     cbz(rscratch1, L);
+     stop("InterpreterMacroAssembler::call_VM_leaf_base:"
+-         " last_sp != NULL");
++         " last_sp != nullptr");
+     bind(L);
+   }
+ #endif /* ASSERT */
+@@ -1624,7 +1624,7 @@ void InterpreterMacroAssembler::call_VM_base(Register oop_result,
+     ldr(rscratch1, Address(rfp, frame::interpreter_frame_last_sp_offset * wordSize));
+     cbz(rscratch1, L);
+     stop("InterpreterMacroAssembler::call_VM_base:"
+-         " last_sp != NULL");
++         " last_sp != nullptr");
+     bind(L);
+   }
+ #endif /* ASSERT */
+diff --git a/src/hotspot/cpu/aarch64/interp_masm_aarch64.hpp b/src/hotspot/cpu/aarch64/interp_masm_aarch64.hpp
+index b111ca69d92..941d9ea023d 100644
+--- a/src/hotspot/cpu/aarch64/interp_masm_aarch64.hpp
++++ b/src/hotspot/cpu/aarch64/interp_masm_aarch64.hpp
+@@ -149,7 +149,7 @@ class InterpreterMacroAssembler: public MacroAssembler {
+ 
+   void empty_expression_stack() {
+     ldr(esp, Address(rfp, frame::interpreter_frame_monitor_block_top_offset * wordSize));
+-    // NULL last_sp until next java call
++    // null last_sp until next java call
+     str(zr, Address(rfp, frame::interpreter_frame_last_sp_offset * wordSize));
+   }
+ 
+diff --git a/src/hotspot/cpu/aarch64/interpreterRT_aarch64.cpp b/src/hotspot/cpu/aarch64/interpreterRT_aarch64.cpp
+index f5970adc412..b5800047dc0 100644
+--- a/src/hotspot/cpu/aarch64/interpreterRT_aarch64.cpp
++++ b/src/hotspot/cpu/aarch64/interpreterRT_aarch64.cpp
+@@ -267,7 +267,7 @@ class SlowSignatureHandler
+ 
+   virtual void pass_object() {
+     intptr_t* addr = single_slot_addr();
+-    intptr_t value = *addr == 0 ? NULL : (intptr_t)addr;
++    intptr_t value = *addr == 0 ? nullptr : (intptr_t)addr;
+     if (pass_gpr(value) < 0) {
+       pass_stack<>(value);
+     }
+diff --git a/src/hotspot/cpu/aarch64/javaFrameAnchor_aarch64.hpp b/src/hotspot/cpu/aarch64/javaFrameAnchor_aarch64.hpp
+index a11bf0dca81..5232f24e99b 100644
+--- a/src/hotspot/cpu/aarch64/javaFrameAnchor_aarch64.hpp
++++ b/src/hotspot/cpu/aarch64/javaFrameAnchor_aarch64.hpp
+@@ -40,10 +40,10 @@ public:
+ 
+   void clear(void) {
+     // clearing _last_Java_sp must be first
+-    _last_Java_sp = NULL;
++    _last_Java_sp = nullptr;
+     OrderAccess::release();
+-    _last_Java_fp = NULL;
+-    _last_Java_pc = NULL;
++    _last_Java_fp = nullptr;
++    _last_Java_pc = nullptr;
+   }
+ 
+   void copy(JavaFrameAnchor* src) {
+@@ -51,11 +51,11 @@ public:
+     // We must clear _last_Java_sp before copying the rest of the new data
+     //
+     // Hack Alert: Temporary bugfix for 4717480/4721647
+-    // To act like previous version (pd_cache_state) don't NULL _last_Java_sp
++    // To act like previous version (pd_cache_state) don't nullptr _last_Java_sp
+     // unless the value is changing
+     //
+     if (_last_Java_sp != src->_last_Java_sp) {
+-      _last_Java_sp = NULL;
++      _last_Java_sp = nullptr;
+       OrderAccess::release();
+     }
+     _last_Java_fp = src->_last_Java_fp;
+@@ -64,7 +64,7 @@ public:
+     _last_Java_sp = src->_last_Java_sp;
+   }
+ 
+-  bool walkable(void)                            { return _last_Java_sp != NULL && _last_Java_pc != NULL; }
++  bool walkable(void)                            { return _last_Java_sp != nullptr && _last_Java_pc != nullptr; }
+ 
+   void make_walkable();
+ 
+diff --git a/src/hotspot/cpu/aarch64/jniFastGetField_aarch64.cpp b/src/hotspot/cpu/aarch64/jniFastGetField_aarch64.cpp
+index 35b0ea96672..dc8a046764d 100644
+--- a/src/hotspot/cpu/aarch64/jniFastGetField_aarch64.cpp
++++ b/src/hotspot/cpu/aarch64/jniFastGetField_aarch64.cpp
+@@ -107,7 +107,7 @@ address JNI_FastGetField::generate_fast_get_int_field0(BasicType type) {
+     case T_FLOAT:   name = "jni_fast_GetFloatField";   break;
+     case T_DOUBLE:  name = "jni_fast_GetDoubleField";  break;
+     default:        ShouldNotReachHere();
+-      name = NULL;  // unreachable
++      name = nullptr;  // unreachable
+   }
+   ResourceMark rm;
+   BufferBlob* blob = BufferBlob::create(name, BUFFER_SIZE);
+@@ -195,7 +195,7 @@ address JNI_FastGetField::generate_fast_get_int_field0(BasicType type) {
+     case T_FLOAT:   slow_case_addr = jni_GetFloatField_addr();   break;
+     case T_DOUBLE:  slow_case_addr = jni_GetDoubleField_addr();  break;
+     default:        ShouldNotReachHere();
+-      slow_case_addr = NULL;  // unreachable
++      slow_case_addr = nullptr;  // unreachable
+   }
+ 
+   {
+diff --git a/src/hotspot/cpu/aarch64/jvmciCodeInstaller_aarch64.cpp b/src/hotspot/cpu/aarch64/jvmciCodeInstaller_aarch64.cpp
+index c970070c45a..2387b0b6cd0 100644
+--- a/src/hotspot/cpu/aarch64/jvmciCodeInstaller_aarch64.cpp
++++ b/src/hotspot/cpu/aarch64/jvmciCodeInstaller_aarch64.cpp
+@@ -124,7 +124,7 @@ void CodeInstaller::pd_relocate_ForeignCall(NativeInstruction* inst, jlong forei
+ 
+ void CodeInstaller::pd_relocate_JavaMethod(CodeBuffer &cbuf, JVMCIObject hotspot_method, jint pc_offset, JVMCI_TRAPS) {
+ #ifdef ASSERT
+-  Method* method = NULL;
++  Method* method = nullptr;
+   // we need to check, this might also be an unresolved method
+   if (JVMCIENV->isa_HotSpotResolvedJavaMethodImpl(hotspot_method)) {
+     method = JVMCIENV->asMethod(hotspot_method);
+@@ -135,21 +135,21 @@ void CodeInstaller::pd_relocate_JavaMethod(CodeBuffer &cbuf, JVMCIObject hotspot
+       break;
+     case INVOKEVIRTUAL:
+     case INVOKEINTERFACE: {
+-      assert(method == NULL || !method->is_static(), "cannot call static method with invokeinterface");
++      assert(method == nullptr || !method->is_static(), "cannot call static method with invokeinterface");
+       NativeCall* call = nativeCall_at(_instructions->start() + pc_offset);
+       _instructions->relocate(call->instruction_address(), virtual_call_Relocation::spec(_invoke_mark_pc));
+       call->trampoline_jump(cbuf, SharedRuntime::get_resolve_virtual_call_stub(), JVMCI_CHECK);
+       break;
+     }
+     case INVOKESTATIC: {
+-      assert(method == NULL || method->is_static(), "cannot call non-static method with invokestatic");
++      assert(method == nullptr || method->is_static(), "cannot call non-static method with invokestatic");
+       NativeCall* call = nativeCall_at(_instructions->start() + pc_offset);
+       _instructions->relocate(call->instruction_address(), relocInfo::static_call_type);
+       call->trampoline_jump(cbuf, SharedRuntime::get_resolve_static_call_stub(), JVMCI_CHECK);
+       break;
+     }
+     case INVOKESPECIAL: {
+-      assert(method == NULL || !method->is_static(), "cannot call static method with invokespecial");
++      assert(method == nullptr || !method->is_static(), "cannot call static method with invokespecial");
+       NativeCall* call = nativeCall_at(_instructions->start() + pc_offset);
+       _instructions->relocate(call->instruction_address(), relocInfo::opt_virtual_call_type);
+       call->trampoline_jump(cbuf, SharedRuntime::get_resolve_opt_virtual_call_stub(), JVMCI_CHECK);
+diff --git a/src/hotspot/cpu/aarch64/macroAssembler_aarch64.cpp b/src/hotspot/cpu/aarch64/macroAssembler_aarch64.cpp
+index c9a8db901e4..2330d9d9ba2 100644
+--- a/src/hotspot/cpu/aarch64/macroAssembler_aarch64.cpp
++++ b/src/hotspot/cpu/aarch64/macroAssembler_aarch64.cpp
+@@ -361,7 +361,7 @@ void MacroAssembler::set_last_Java_frame(Register last_java_sp,
+                                          Register last_java_fp,
+                                          address  last_java_pc,
+                                          Register scratch) {
+-  assert(last_java_pc != NULL, "must provide a valid PC");
++  assert(last_java_pc != nullptr, "must provide a valid PC");
+ 
+   adr(scratch, last_java_pc);
+   str(scratch, Address(rthread,
+@@ -399,7 +399,7 @@ static inline bool target_needs_far_branch(address addr) {
+ 
+ void MacroAssembler::far_call(Address entry, CodeBuffer *cbuf, Register tmp) {
+   assert(ReservedCodeCacheSize < 4*G, "branch out of range");
+-  assert(CodeCache::find_blob(entry.target()) != NULL,
++  assert(CodeCache::find_blob(entry.target()) != nullptr,
+          "destination of far call not found in code cache");
+   if (target_needs_far_branch(entry.target())) {
+     uint64_t offset;
+@@ -417,7 +417,7 @@ void MacroAssembler::far_call(Address entry, CodeBuffer *cbuf, Register tmp) {
+ 
+ int MacroAssembler::far_jump(Address entry, CodeBuffer *cbuf, Register tmp) {
+   assert(ReservedCodeCacheSize < 4*G, "branch out of range");
+-  assert(CodeCache::find_blob(entry.target()) != NULL,
++  assert(CodeCache::find_blob(entry.target()) != nullptr,
+          "destination of far call not found in code cache");
+   address start = pc();
+   if (target_needs_far_branch(entry.target())) {
+@@ -470,7 +470,7 @@ void MacroAssembler::biased_locking_enter(Register lock_reg,
+   assert(UseBiasedLocking, "why call this otherwise?");
+   assert_different_registers(lock_reg, obj_reg, swap_reg);
+ 
+-  if (PrintBiasedLockingStatistics && counters == NULL)
++  if (PrintBiasedLockingStatistics && counters == nullptr)
+     counters = BiasedLocking::counters();
+ 
+   assert_different_registers(lock_reg, obj_reg, swap_reg, tmp_reg, rscratch1, rscratch2, noreg);
+@@ -498,7 +498,7 @@ void MacroAssembler::biased_locking_enter(Register lock_reg,
+   orr(tmp_reg, tmp_reg, rthread);
+   eor(tmp_reg, swap_reg, tmp_reg);
+   andr(tmp_reg, tmp_reg, ~((int) markWord::age_mask_in_place));
+-  if (counters != NULL) {
++  if (counters != nullptr) {
+     Label around;
+     cbnz(tmp_reg, around);
+     atomic_incw(Address((address)counters->biased_lock_entry_count_addr()), tmp_reg, rscratch1, rscratch2);
+@@ -552,7 +552,7 @@ void MacroAssembler::biased_locking_enter(Register lock_reg,
+     // need to revoke that bias. The revocation will occur in the
+     // interpreter runtime in the slow case.
+     bind(here);
+-    if (counters != NULL) {
++    if (counters != nullptr) {
+       atomic_incw(Address((address)counters->anonymously_biased_lock_entry_count_addr()),
+                   tmp_reg, rscratch1, rscratch2);
+     }
+@@ -578,7 +578,7 @@ void MacroAssembler::biased_locking_enter(Register lock_reg,
+     // succeeded in biasing it toward itself and we need to revoke that
+     // bias. The revocation will occur in the runtime in the slow case.
+     bind(here);
+-    if (counters != NULL) {
++    if (counters != nullptr) {
+       atomic_incw(Address((address)counters->rebiased_lock_entry_count_addr()),
+                   tmp_reg, rscratch1, rscratch2);
+     }
+@@ -606,7 +606,7 @@ void MacroAssembler::biased_locking_enter(Register lock_reg,
+     // Fall through to the normal CAS-based lock, because no matter what
+     // the result of the above CAS, some thread must have succeeded in
+     // removing the bias bit from the object's header.
+-    if (counters != NULL) {
++    if (counters != nullptr) {
+       atomic_incw(Address((address)counters->revoked_lock_entry_count_addr()), tmp_reg,
+                   rscratch1, rscratch2);
+     }
+@@ -761,14 +761,14 @@ address MacroAssembler::trampoline_call(Address entry, CodeBuffer* cbuf) {
+     // code during its branch shortening phase.
+     CompileTask* task = ciEnv::current()->task();
+     in_scratch_emit_size =
+-      (task != NULL && is_c2_compile(task->comp_level()) &&
++      (task != nullptr && is_c2_compile(task->comp_level()) &&
+        Compile::current()->output()->in_scratch_emit_size());
+ #endif
+     if (!in_scratch_emit_size) {
+       address stub = emit_trampoline_stub(offset(), entry.target());
+-      if (stub == NULL) {
++      if (stub == nullptr) {
+         postcond(pc() == badAddress);
+-        return NULL; // CodeCache is full
++        return nullptr; // CodeCache is full
+       }
+     }
+   }
+@@ -802,8 +802,8 @@ address MacroAssembler::emit_trampoline_stub(int insts_call_instruction_offset,
+   // Max stub size: alignment nop, TrampolineStub.
+   address stub = start_a_stub(NativeInstruction::instruction_size
+                    + NativeCallTrampolineStub::instruction_size);
+-  if (stub == NULL) {
+-    return NULL;  // CodeBuffer::expand failed
++  if (stub == nullptr) {
++    return nullptr;  // CodeBuffer::expand failed
+   }
+ 
+   // Create a trampoline stub relocation which relates this trampoline stub
+@@ -838,7 +838,7 @@ void MacroAssembler::emit_static_call_stub() {
+   // exact layout of this stub.
+ 
+   isb();
+-  mov_metadata(rmethod, (Metadata*)NULL);
++  mov_metadata(rmethod, (Metadata*)nullptr);
+ 
+   // Jump to the entry point of the i2c stub.
+   movptr(rscratch1, 0);
+@@ -1017,7 +1017,7 @@ void MacroAssembler::lookup_interface_method(Register recv_klass,
+       add(recv_klass, recv_klass, itentry_off);
+   }
+ 
+-  // for (scan = klass->itable(); scan->interface() != NULL; scan += scan_step) {
++  // for (scan = klass->itable(); scan->interface() != nullptr; scan += scan_step) {
+   //   if (scan->interface() == intf) {
+   //     result = (klass + scan->offset() + itable_index);
+   //   }
+@@ -1180,8 +1180,8 @@ void MacroAssembler::check_klass_subtype(Register sub_klass,
+                            Register temp_reg,
+                            Label& L_success) {
+   Label L_failure;
+-  check_klass_subtype_fast_path(sub_klass, super_klass, temp_reg,        &L_success, &L_failure, NULL);
+-  check_klass_subtype_slow_path(sub_klass, super_klass, temp_reg, noreg, &L_success, NULL);
++  check_klass_subtype_fast_path(sub_klass, super_klass, temp_reg,        &L_success, &L_failure, nullptr);
++  check_klass_subtype_slow_path(sub_klass, super_klass, temp_reg, noreg, &L_success, nullptr);
+   bind(L_failure);
+ }
+ 
+@@ -1204,10 +1204,10 @@ void MacroAssembler::check_klass_subtype_fast_path(Register sub_klass,
+ 
+   Label L_fallthrough;
+   int label_nulls = 0;
+-  if (L_success == NULL)   { L_success   = &L_fallthrough; label_nulls++; }
+-  if (L_failure == NULL)   { L_failure   = &L_fallthrough; label_nulls++; }
+-  if (L_slow_path == NULL) { L_slow_path = &L_fallthrough; label_nulls++; }
+-  assert(label_nulls <= 1, "at most one NULL in the batch");
++  if (L_success == nullptr)   { L_success   = &L_fallthrough; label_nulls++; }
++  if (L_failure == nullptr)   { L_failure   = &L_fallthrough; label_nulls++; }
++  if (L_slow_path == nullptr) { L_slow_path = &L_fallthrough; label_nulls++; }
++  assert(label_nulls <= 1, "at most one null in the batch");
+ 
+   int sc_offset = in_bytes(Klass::secondary_super_cache_offset());
+   int sco_offset = in_bytes(Klass::super_check_offset_offset());
+@@ -1326,9 +1326,9 @@ void MacroAssembler::check_klass_subtype_slow_path(Register sub_klass,
+ 
+   Label L_fallthrough;
+   int label_nulls = 0;
+-  if (L_success == NULL)   { L_success   = &L_fallthrough; label_nulls++; }
+-  if (L_failure == NULL)   { L_failure   = &L_fallthrough; label_nulls++; }
+-  assert(label_nulls <= 1, "at most one NULL in the batch");
++  if (L_success == nullptr)   { L_success   = &L_fallthrough; label_nulls++; }
++  if (L_failure == nullptr)   { L_failure   = &L_fallthrough; label_nulls++; }
++  assert(label_nulls <= 1, "at most one null in the batch");
+ 
+   // a couple of useful fields in sub_klass:
+   int ss_offset = in_bytes(Klass::secondary_supers_offset());
+@@ -1399,13 +1399,13 @@ void MacroAssembler::check_klass_subtype_slow_path(Register sub_klass,
+ }
+ 
+ void MacroAssembler::clinit_barrier(Register klass, Register scratch, Label* L_fast_path, Label* L_slow_path) {
+-  assert(L_fast_path != NULL || L_slow_path != NULL, "at least one is required");
++  assert(L_fast_path != nullptr || L_slow_path != nullptr, "at least one is required");
+   assert_different_registers(klass, rthread, scratch);
+ 
+   Label L_fallthrough, L_tmp;
+-  if (L_fast_path == NULL) {
++  if (L_fast_path == nullptr) {
+     L_fast_path = &L_fallthrough;
+-  } else if (L_slow_path == NULL) {
++  } else if (L_slow_path == nullptr) {
+     L_slow_path = &L_fallthrough;
+   }
+   // Fast path check: class is fully initialized
+@@ -1432,7 +1432,7 @@ void MacroAssembler::verify_oop(Register reg, const char* s) {
+   if (!VerifyOops) return;
+ 
+   // Pass register number to verify_oop_subroutine
+-  const char* b = NULL;
++  const char* b = nullptr;
+   {
+     ResourceMark rm;
+     stringStream ss;
+@@ -1461,7 +1461,7 @@ void MacroAssembler::verify_oop(Register reg, const char* s) {
+ void MacroAssembler::verify_oop_addr(Address addr, const char* s) {
+   if (!VerifyOops) return;
+ 
+-  const char* b = NULL;
++  const char* b = nullptr;
+   {
+     ResourceMark rm;
+     stringStream ss;
+@@ -1590,13 +1590,13 @@ void MacroAssembler::super_call_VM_leaf(address entry_point, Register arg_0, Reg
+ 
+ void MacroAssembler::null_check(Register reg, int offset) {
+   if (needs_explicit_null_check(offset)) {
+-    // provoke OS NULL exception if reg = NULL by
++    // provoke OS null exception if reg is null by
+     // accessing M[reg] w/o changing any registers
+     // NOTE: this is plenty to provoke a segv
+     ldr(zr, Address(reg));
+   } else {
+     // nothing to do, (later) access of M[reg + offset]
+-    // will provoke OS NULL exception if reg = NULL
++    // will provoke OS null exception if reg is null
+   }
+ }
+ 
+@@ -1933,7 +1933,7 @@ int MacroAssembler::corrected_idivq(Register result, Register ra, Register rb,
+ void MacroAssembler::membar(Membar_mask_bits order_constraint) {
+   address prev = pc() - NativeMembar::instruction_size;
+   address last = code()->last_insn();
+-  if (last != NULL && nativeInstruction_at(last)->is_Membar() && prev == last) {
++  if (last != nullptr && nativeInstruction_at(last)->is_Membar() && prev == last) {
+     NativeMembar *bar = NativeMembar_at(prev);
+     // We are merging two memory barrier instructions.  On AArch64 we
+     // can do this simply by ORing them together.
+@@ -2344,8 +2344,8 @@ int MacroAssembler::pop_fp(unsigned int bitset, Register stack) {
+ void MacroAssembler::verify_heapbase(const char* msg) {
+ #if 0
+   assert (UseCompressedOops || UseCompressedClassPointers, "should be compressed");
+-  assert (Universe::heap() != NULL, "java heap should be initialized");
+-  if (!UseCompressedOops || Universe::ptr_base() == NULL) {
++  assert (Universe::heap() != nullptr, "java heap should be initialized");
++  if (!UseCompressedOops || Universe::ptr_base() == nullptr) {
+     // rheapbase is allocated as general register
+     return;
+   }
+@@ -2364,7 +2364,7 @@ void MacroAssembler::verify_heapbase(const char* msg) {
+ 
+ void MacroAssembler::resolve_jobject(Register value, Register thread, Register tmp) {
+   Label done, not_weak;
+-  cbz(value, done);           // Use NULL as-is.
++  cbz(value, done);           // Use null as-is.
+ 
+   STATIC_ASSERT(JNIHandles::weak_tag_mask == 1u);
+   tbz(r0, 0, not_weak);    // Test for jweak tag.
+@@ -2389,7 +2389,7 @@ void MacroAssembler::stop(const char* msg) {
+ }
+ 
+ void MacroAssembler::unimplemented(const char* what) {
+-  const char* buf = NULL;
++  const char* buf = nullptr;
+   {
+     ResourceMark rm;
+     stringStream ss;
+@@ -2940,7 +2940,7 @@ bool MacroAssembler::ldst_can_merge(Register rt,
+   address prev = pc() - NativeInstruction::instruction_size;
+   address last = code()->last_insn();
+ 
+-  if (last == NULL || !nativeInstruction_at(last)->is_Imm_LdSt()) {
++  if (last == nullptr || !nativeInstruction_at(last)->is_Imm_LdSt()) {
+     return false;
+   }
+ 
+@@ -3952,7 +3952,7 @@ void MacroAssembler::load_mirror(Register dst, Register method, Register tmp) {
+ void MacroAssembler::cmp_klass(Register oop, Register trial_klass, Register tmp) {
+   if (UseCompressedClassPointers) {
+     ldrw(tmp, Address(oop, oopDesc::klass_offset_in_bytes()));
+-    if (CompressedKlassPointers::base() == NULL) {
++    if (CompressedKlassPointers::base() == nullptr) {
+       cmp(trial_klass, tmp, LSL, CompressedKlassPointers::shift());
+       return;
+     } else if (((uint64_t)CompressedKlassPointers::base() & 0xffffffff) == 0
+@@ -3997,7 +3997,7 @@ void MacroAssembler::encode_heap_oop(Register d, Register s) {
+   verify_heapbase("MacroAssembler::encode_heap_oop: heap base corrupted?");
+ #endif
+   verify_oop(s, "broken oop in encode_heap_oop");
+-  if (CompressedOops::base() == NULL) {
++  if (CompressedOops::base() == nullptr) {
+     if (CompressedOops::shift() != 0) {
+       assert (LogMinObjAlignmentInBytes == CompressedOops::shift(), "decode alg wrong");
+       lsr(d, s, LogMinObjAlignmentInBytes);
+@@ -4030,7 +4030,7 @@ void MacroAssembler::encode_heap_oop_not_null(Register r) {
+   }
+ #endif
+   verify_oop(r, "broken oop in encode_heap_oop_not_null");
+-  if (CompressedOops::base() != NULL) {
++  if (CompressedOops::base() != nullptr) {
+     sub(r, r, rheapbase);
+   }
+   if (CompressedOops::shift() != 0) {
+@@ -4052,7 +4052,7 @@ void MacroAssembler::encode_heap_oop_not_null(Register dst, Register src) {
+   verify_oop(src, "broken oop in encode_heap_oop_not_null2");
+ 
+   Register data = src;
+-  if (CompressedOops::base() != NULL) {
++  if (CompressedOops::base() != nullptr) {
+     sub(dst, src, rheapbase);
+     data = dst;
+   }
+@@ -4069,7 +4069,7 @@ void  MacroAssembler::decode_heap_oop(Register d, Register s) {
+ #ifdef ASSERT
+   verify_heapbase("MacroAssembler::decode_heap_oop: heap base corrupted?");
+ #endif
+-  if (CompressedOops::base() == NULL) {
++  if (CompressedOops::base() == nullptr) {
+     if (CompressedOops::shift() != 0 || d != s) {
+       lsl(d, s, CompressedOops::shift());
+     }
+@@ -4086,37 +4086,37 @@ void  MacroAssembler::decode_heap_oop(Register d, Register s) {
+ 
+ void  MacroAssembler::decode_heap_oop_not_null(Register r) {
+   assert (UseCompressedOops, "should only be used for compressed headers");
+-  assert (Universe::heap() != NULL, "java heap should be initialized");
++  assert (Universe::heap() != nullptr, "java heap should be initialized");
+   // Cannot assert, unverified entry point counts instructions (see .ad file)
+   // vtableStubs also counts instructions in pd_code_size_limit.
+   // Also do not verify_oop as this is called by verify_oop.
+   if (CompressedOops::shift() != 0) {
+     assert(LogMinObjAlignmentInBytes == CompressedOops::shift(), "decode alg wrong");
+-    if (CompressedOops::base() != NULL) {
++    if (CompressedOops::base() != nullptr) {
+       add(r, rheapbase, r, Assembler::LSL, LogMinObjAlignmentInBytes);
+     } else {
+       add(r, zr, r, Assembler::LSL, LogMinObjAlignmentInBytes);
+     }
+   } else {
+-    assert (CompressedOops::base() == NULL, "sanity");
++    assert (CompressedOops::base() == nullptr, "sanity");
+   }
+ }
+ 
+ void  MacroAssembler::decode_heap_oop_not_null(Register dst, Register src) {
+   assert (UseCompressedOops, "should only be used for compressed headers");
+-  assert (Universe::heap() != NULL, "java heap should be initialized");
++  assert (Universe::heap() != nullptr, "java heap should be initialized");
+   // Cannot assert, unverified entry point counts instructions (see .ad file)
+   // vtableStubs also counts instructions in pd_code_size_limit.
+   // Also do not verify_oop as this is called by verify_oop.
+   if (CompressedOops::shift() != 0) {
+     assert(LogMinObjAlignmentInBytes == CompressedOops::shift(), "decode alg wrong");
+-    if (CompressedOops::base() != NULL) {
++    if (CompressedOops::base() != nullptr) {
+       add(dst, rheapbase, src, Assembler::LSL, LogMinObjAlignmentInBytes);
+     } else {
+       add(dst, zr, src, Assembler::LSL, LogMinObjAlignmentInBytes);
+     }
+   } else {
+-    assert (CompressedOops::base() == NULL, "sanity");
++    assert (CompressedOops::base() == nullptr, "sanity");
+     if (dst != src) {
+       mov(dst, src);
+     }
+@@ -4136,7 +4136,7 @@ MacroAssembler::KlassDecodeMode MacroAssembler::klass_decode_mode() {
+   assert(LogKlassAlignmentInBytes == CompressedKlassPointers::shift()
+          || 0 == CompressedKlassPointers::shift(), "decode alg wrong");
+ 
+-  if (CompressedKlassPointers::base() == NULL) {
++  if (CompressedKlassPointers::base() == nullptr) {
+     return (_klass_decode_mode = KlassDecodeZero);
+   }
+ 
+@@ -4244,8 +4244,8 @@ void  MacroAssembler::set_narrow_oop(Register dst, jobject obj) {
+   {
+     ThreadInVMfromUnknown tiv;
+     assert (UseCompressedOops, "should only be used for compressed oops");
+-    assert (Universe::heap() != NULL, "java heap should be initialized");
+-    assert (oop_recorder() != NULL, "this assembler needs an OopRecorder");
++    assert (Universe::heap() != nullptr, "java heap should be initialized");
++    assert (oop_recorder() != nullptr, "this assembler needs an OopRecorder");
+     assert(Universe::heap()->is_in(JNIHandles::resolve(obj)), "should be real oop");
+   }
+ #endif
+@@ -4259,7 +4259,7 @@ void  MacroAssembler::set_narrow_oop(Register dst, jobject obj) {
+ 
+ void  MacroAssembler::set_narrow_klass(Register dst, Klass* k) {
+   assert (UseCompressedClassPointers, "should only be used for compressed headers");
+-  assert (oop_recorder() != NULL, "this assembler needs an OopRecorder");
++  assert (oop_recorder() != nullptr, "this assembler needs an OopRecorder");
+   int index = oop_recorder()->find_index(k);
+   assert(! Universe::heap()->is_in(k), "should not be an oop");
+ 
+@@ -4318,7 +4318,7 @@ void MacroAssembler::store_heap_oop_null(Address dst) {
+ }
+ 
+ Address MacroAssembler::allocate_metadata_address(Metadata* obj) {
+-  assert(oop_recorder() != NULL, "this assembler needs a Recorder");
++  assert(oop_recorder() != nullptr, "this assembler needs a Recorder");
+   int index = oop_recorder()->allocate_metadata_index(obj);
+   RelocationHolder rspec = metadata_Relocation::spec(index);
+   return Address((address)obj, rspec);
+@@ -4330,7 +4330,7 @@ Address MacroAssembler::allocate_metadata_address(Metadata* obj) {
+ // executed by another thread.
+ void MacroAssembler::movoop(Register dst, jobject obj, bool immediate) {
+   int oop_index;
+-  if (obj == NULL) {
++  if (obj == nullptr) {
+     oop_index = oop_recorder()->allocate_oop_index(obj);
+   } else {
+ #ifdef ASSERT
+@@ -4346,7 +4346,7 @@ void MacroAssembler::movoop(Register dst, jobject obj, bool immediate) {
+   // nmethod entry barrier necessitate using the constant pool. They have to be
+   // ordered with respected to oop accesses.
+   // Using immediate literals would necessitate ISBs.
+-  if (BarrierSet::barrier_set()->barrier_set_nmethod() != NULL || !immediate) {
++  if (BarrierSet::barrier_set()->barrier_set_nmethod() != nullptr || !immediate) {
+     address dummy = address(uintptr_t(pc()) & -wordSize); // A nearby aligned address
+     ldr_constant(dst, Address(dummy, rspec));
+   } else
+@@ -4357,7 +4357,7 @@ void MacroAssembler::movoop(Register dst, jobject obj, bool immediate) {
+ // Move a metadata address into a register.
+ void MacroAssembler::mov_metadata(Register dst, Metadata* obj) {
+   int oop_index;
+-  if (obj == NULL) {
++  if (obj == nullptr) {
+     oop_index = oop_recorder()->allocate_metadata_index(obj);
+   } else {
+     oop_index = oop_recorder()->find_index(obj);
+@@ -4370,7 +4370,7 @@ Address MacroAssembler::constant_oop_address(jobject obj) {
+ #ifdef ASSERT
+   {
+     ThreadInVMfromUnknown tiv;
+-    assert(oop_recorder() != NULL, "this assembler needs an OopRecorder");
++    assert(oop_recorder() != nullptr, "this assembler needs an OopRecorder");
+     assert(Universe::heap()->is_in(JNIHandles::resolve(obj)), "not an oop");
+   }
+ #endif
+@@ -4590,23 +4590,23 @@ address MacroAssembler::has_negatives(Register ary1, Register len, Register resu
+ 
+   BIND(STUB);
+     RuntimeAddress has_neg = RuntimeAddress(StubRoutines::aarch64::has_negatives());
+-    assert(has_neg.target() != NULL, "has_negatives stub has not been generated");
++    assert(has_neg.target() != nullptr, "has_negatives stub has not been generated");
+     address tpc1 = trampoline_call(has_neg);
+-    if (tpc1 == NULL) {
++    if (tpc1 == nullptr) {
+       DEBUG_ONLY(reset_labels(STUB_LONG, SET_RESULT, DONE));
+       postcond(pc() == badAddress);
+-      return NULL;
++      return nullptr;
+     }
+     b(DONE);
+ 
+   BIND(STUB_LONG);
+     RuntimeAddress has_neg_long = RuntimeAddress(StubRoutines::aarch64::has_negatives_long());
+-    assert(has_neg_long.target() != NULL, "has_negatives stub has not been generated");
++    assert(has_neg_long.target() != nullptr, "has_negatives stub has not been generated");
+     address tpc2 = trampoline_call(has_neg_long);
+-    if (tpc2 == NULL) {
++    if (tpc2 == nullptr) {
+       DEBUG_ONLY(reset_labels(SET_RESULT, DONE));
+       postcond(pc() == badAddress);
+-      return NULL;
++      return nullptr;
+     }
+     b(DONE);
+ 
+@@ -4784,12 +4784,12 @@ address MacroAssembler::arrays_equals(Register a1, Register a2, Register tmp3,
+     eor(tmp5, tmp3, tmp4);
+     cbnz(tmp5, DONE);
+     RuntimeAddress stub = RuntimeAddress(StubRoutines::aarch64::large_array_equals());
+-    assert(stub.target() != NULL, "array_equals_long stub has not been generated");
++    assert(stub.target() != nullptr, "array_equals_long stub has not been generated");
+     address tpc = trampoline_call(stub);
+-    if (tpc == NULL) {
++    if (tpc == nullptr) {
+       DEBUG_ONLY(reset_labels(SHORT, LAST_CHECK, CSET_EQ, SAME, DONE));
+       postcond(pc() == badAddress);
+-      return NULL;
++      return nullptr;
+     }
+     b(DONE);
+ 
+@@ -4936,14 +4936,14 @@ address MacroAssembler::zero_words(Register ptr, Register cnt)
+   BLOCK_COMMENT("zero_words {");
+   assert(ptr == r10 && cnt == r11, "mismatch in register usage");
+   RuntimeAddress zero_blocks = RuntimeAddress(StubRoutines::aarch64::zero_blocks());
+-  assert(zero_blocks.target() != NULL, "zero_blocks stub has not been generated");
++  assert(zero_blocks.target() != nullptr, "zero_blocks stub has not been generated");
+ 
+   subs(rscratch1, cnt, zero_words_block_size);
+   Label around;
+   br(LO, around);
+   {
+     RuntimeAddress zero_blocks = RuntimeAddress(StubRoutines::aarch64::zero_blocks());
+-    assert(zero_blocks.target() != NULL, "zero_blocks stub has not been generated");
++    assert(zero_blocks.target() != nullptr, "zero_blocks stub has not been generated");
+     // Make sure this is a C2 compilation. C1 allocates space only for
+     // trampoline stubs generated by Call LIR ops, and in any case it
+     // makes sense for a C1 compilation task to proceed as quickly as
+@@ -4954,9 +4954,9 @@ address MacroAssembler::zero_words(Register ptr, Register cnt)
+         && (task = ciEnv::current()->task())
+         && is_c2_compile(task->comp_level())) {
+       address tpc = trampoline_call(zero_blocks);
+-      if (tpc == NULL) {
++      if (tpc == nullptr) {
+         DEBUG_ONLY(reset_labels(around));
+-        return NULL;
++        return nullptr;
+       }
+     } else {
+       far_call(zero_blocks);
+@@ -5294,12 +5294,12 @@ address MacroAssembler::byte_array_inflate(Register src, Register dst, Register
+   if (SoftwarePrefetchHintDistance >= 0) {
+     bind(to_stub);
+       RuntimeAddress stub = RuntimeAddress(StubRoutines::aarch64::large_byte_array_inflate());
+-      assert(stub.target() != NULL, "large_byte_array_inflate stub has not been generated");
++      assert(stub.target() != nullptr, "large_byte_array_inflate stub has not been generated");
+       address tpc = trampoline_call(stub);
+-      if (tpc == NULL) {
++      if (tpc == nullptr) {
+         DEBUG_ONLY(reset_labels(big, done));
+         postcond(pc() == badAddress);
+-        return NULL;
++        return nullptr;
+       }
+       b(after_init);
+   }
+diff --git a/src/hotspot/cpu/aarch64/macroAssembler_aarch64.hpp b/src/hotspot/cpu/aarch64/macroAssembler_aarch64.hpp
+index 9b1c0a93539..a10a0707e7b 100644
+--- a/src/hotspot/cpu/aarch64/macroAssembler_aarch64.hpp
++++ b/src/hotspot/cpu/aarch64/macroAssembler_aarch64.hpp
+@@ -53,7 +53,7 @@ class MacroAssembler: public Assembler {
+   virtual void call_VM_leaf_base(
+     address entry_point,               // the entry point
+     int     number_of_arguments,        // the number of arguments to pop after the call
+-    Label *retaddr = NULL
++    Label *retaddr = nullptr
+   );
+ 
+   virtual void call_VM_leaf_base(
+@@ -114,8 +114,8 @@ class MacroAssembler: public Assembler {
+   void biased_locking_enter(Register lock_reg, Register obj_reg,
+                             Register swap_reg, Register tmp_reg,
+                             bool swap_reg_contains_mark,
+-                            Label& done, Label* slow_case = NULL,
+-                            BiasedLockingCounters* counters = NULL);
++                            Label& done, Label* slow_case = nullptr,
++                            BiasedLockingCounters* counters = nullptr);
+   void biased_locking_exit (Register obj_reg, Register temp_reg, Label& done);
+ 
+ 
+@@ -605,9 +605,9 @@ public:
+   int corrected_idivq(Register result, Register ra, Register rb,
+                       bool want_remainder, Register tmp = rscratch1);
+ 
+-  // Support for NULL-checks
++  // Support for null-checks
+   //
+-  // Generates code that causes a NULL OS exception if the content of reg is NULL.
++  // Generates code that causes a null OS exception if the content of reg is null.
+   // If the accessed location is M[reg + offset] and the offset is known, provide the
+   // offset. No explicit code generation is needed if the offset is within a certain
+   // range (0 <= offset <= page_size).
+@@ -625,7 +625,7 @@ public:
+   // Required platform-specific helpers for Label::patch_instructions.
+   // They _shadow_ the declarations in AbstractAssembler, which are undefined.
+   static int pd_patch_instruction_size(address branch, address target);
+-  static void pd_patch_instruction(address branch, address target, const char* file = NULL, int line = 0) {
++  static void pd_patch_instruction(address branch, address target, const char* file = nullptr, int line = 0) {
+     pd_patch_instruction_size(branch, target);
+   }
+   static address pd_call_destination(address branch) {
+@@ -846,7 +846,7 @@ public:
+                       Register tmp_thread = noreg, DecoratorSet decorators = 0);
+ 
+   // currently unimplemented
+-  // Used for storing NULL. All other oop constants should be
++  // Used for storing null. All other oop constants should be
+   // stored using routines that take a jobject.
+   void store_heap_oop_null(Address dst);
+ 
+@@ -855,7 +855,7 @@ public:
+   void store_klass_gap(Register dst, Register src);
+ 
+   // This dummy is to prevent a call to store_heap_oop from
+-  // converting a zero (like NULL) into a Register by giving
++  // converting a zero (like null) into a Register by giving
+   // the compiler two choices it can't resolve
+ 
+   void store_heap_oop(Address dst, void* dummy);
+@@ -936,7 +936,7 @@ public:
+   // Test sub_klass against super_klass, with fast and slow paths.
+ 
+   // The fast path produces a tri-state answer: yes / no / maybe-slow.
+-  // One of the three labels can be NULL, meaning take the fall-through.
++  // One of the three labels can be null, meaning take the fall-through.
+   // If super_check_offset is -1, the value is loaded up from super_klass.
+   // No registers are killed, except temp_reg.
+   void check_klass_subtype_fast_path(Register sub_klass,
+@@ -969,8 +969,8 @@ public:
+ 
+   void clinit_barrier(Register klass,
+                       Register thread,
+-                      Label* L_fast_path = NULL,
+-                      Label* L_slow_path = NULL);
++                      Label* L_fast_path = nullptr,
++                      Label* L_slow_path = nullptr);
+ 
+   Address argument_address(RegisterOrConstant arg_slot, int extra_slot_offset = 0);
+ 
+@@ -1089,7 +1089,7 @@ private:
+ public:
+   // Calls
+ 
+-  address trampoline_call(Address entry, CodeBuffer* cbuf = NULL);
++  address trampoline_call(Address entry, CodeBuffer* cbuf = nullptr);
+ 
+   static bool far_branches() {
+     return ReservedCodeCacheSize > branch_range;
+@@ -1102,8 +1102,8 @@ public:
+ 
+   // Jumps that can reach anywhere in the code cache.
+   // Trashes tmp.
+-  void far_call(Address entry, CodeBuffer *cbuf = NULL, Register tmp = rscratch1);
+-  int far_jump(Address entry, CodeBuffer *cbuf = NULL, Register tmp = rscratch1);
++  void far_call(Address entry, CodeBuffer *cbuf = nullptr, Register tmp = rscratch1);
++  int far_jump(Address entry, CodeBuffer *cbuf = nullptr, Register tmp = rscratch1);
+ 
+   static int far_codestub_branch_size() {
+     if (codestub_branch_needs_far_jump()) {
+diff --git a/src/hotspot/cpu/aarch64/matcher_aarch64.hpp b/src/hotspot/cpu/aarch64/matcher_aarch64.hpp
+index cd4bb96e4ad..3cc51316e0d 100644
+--- a/src/hotspot/cpu/aarch64/matcher_aarch64.hpp
++++ b/src/hotspot/cpu/aarch64/matcher_aarch64.hpp
+@@ -94,12 +94,12 @@
+ 
+   static bool const_oop_prefer_decode() {
+     // Prefer ConN+DecodeN over ConP in simple compressed oops mode.
+-    return CompressedOops::base() == NULL;
++    return CompressedOops::base() == nullptr;
+   }
+ 
+   static bool const_klass_prefer_decode() {
+     // Prefer ConNKlass+DecodeNKlass over ConP in simple compressed klass mode.
+-    return CompressedKlassPointers::base() == NULL;
++    return CompressedKlassPointers::base() == nullptr;
+   }
+ 
+   // Is it better to copy float constants, or load them directly from
+diff --git a/src/hotspot/cpu/aarch64/methodHandles_aarch64.cpp b/src/hotspot/cpu/aarch64/methodHandles_aarch64.cpp
+index 264acada7b4..5f80ecb5049 100644
+--- a/src/hotspot/cpu/aarch64/methodHandles_aarch64.cpp
++++ b/src/hotspot/cpu/aarch64/methodHandles_aarch64.cpp
+@@ -176,14 +176,14 @@ address MethodHandles::generate_method_handle_interpreter_entry(MacroAssembler*
+     // They are linked to Java-generated adapters via MethodHandleNatives.linkMethod.
+     // They all allow an appendix argument.
+     __ hlt(0);           // empty stubs make SG sick
+-    return NULL;
++    return nullptr;
+   }
+ 
+   // No need in interpreter entry for linkToNative for now.
+   // Interpreter calls compiled entry through i2c.
+   if (iid == vmIntrinsics::_linkToNative) {
+     __ hlt(0);
+-    return NULL;
++    return nullptr;
+   }
+ 
+   // r13: sender SP (must preserve; see prepare_to_jump_from_interpreted)
+diff --git a/src/hotspot/cpu/aarch64/nativeInst_aarch64.cpp b/src/hotspot/cpu/aarch64/nativeInst_aarch64.cpp
+index 9795d6a7d83..c9456fb1758 100644
+--- a/src/hotspot/cpu/aarch64/nativeInst_aarch64.cpp
++++ b/src/hotspot/cpu/aarch64/nativeInst_aarch64.cpp
+@@ -195,7 +195,7 @@ void NativeCall::set_destination_mt_safe(address dest) {
+ 
+   // Patch the constant in the call's trampoline stub.
+   address trampoline_stub_addr = get_trampoline();
+-  if (trampoline_stub_addr != NULL) {
++  if (trampoline_stub_addr != nullptr) {
+     assert (! is_NativeCallTrampolineStub_at(dest), "chained trampolines");
+     nativeCallTrampolineStub_at(trampoline_stub_addr)->set_destination(dest);
+   }
+@@ -204,7 +204,7 @@ void NativeCall::set_destination_mt_safe(address dest) {
+   if (reachable) {
+     set_destination(dest);
+   } else {
+-    assert (trampoline_stub_addr != NULL, "we need a trampoline");
++    assert (trampoline_stub_addr != nullptr, "we need a trampoline");
+     set_destination(trampoline_stub_addr);
+   }
+ 
+@@ -264,7 +264,7 @@ void NativeMovConstReg::set_data(intptr_t x) {
+   // instruction in oops section.
+   CodeBlob* cb = CodeCache::find_blob(instruction_address());
+   nmethod* nm = cb->as_nmethod_or_null();
+-  if (nm != NULL) {
++  if (nm != nullptr) {
+     RelocIterator iter(nm, instruction_address(), next_instruction_address());
+     while (iter.next()) {
+       if (iter.type() == relocInfo::oop_type) {
+diff --git a/src/hotspot/cpu/aarch64/nativeInst_aarch64.hpp b/src/hotspot/cpu/aarch64/nativeInst_aarch64.hpp
+index 6a6834fbb98..839795f8991 100644
+--- a/src/hotspot/cpu/aarch64/nativeInst_aarch64.hpp
++++ b/src/hotspot/cpu/aarch64/nativeInst_aarch64.hpp
+@@ -293,7 +293,7 @@ public:
+     else if (is_ldr_literal_at(instruction_address()))
+       return(addr_at(4));
+     assert(false, "Unknown instruction in NativeMovConstReg");
+-    return NULL;
++    return nullptr;
+   }
+ 
+   intptr_t data() const;
+@@ -588,7 +588,7 @@ public:
+     next_instruction_offset     =    4 * 4
+   };
+ 
+-  address destination(nmethod* nm = NULL) const;
++  address destination(nmethod* nm = nullptr) const;
+   void set_destination(address new_destination);
+   ptrdiff_t destination_offset() const;
+ };
+diff --git a/src/hotspot/cpu/aarch64/registerMap_aarch64.cpp b/src/hotspot/cpu/aarch64/registerMap_aarch64.cpp
+index 18e55fa0348..72ee6bcc425 100644
+--- a/src/hotspot/cpu/aarch64/registerMap_aarch64.cpp
++++ b/src/hotspot/cpu/aarch64/registerMap_aarch64.cpp
+@@ -37,10 +37,10 @@ address RegisterMap::pd_location(VMReg base_reg, int slot_idx) const {
+                        FloatRegisterImpl::max_slots_per_register;
+     intptr_t offset_in_bytes = slot_idx * VMRegImpl::stack_slot_size;
+     address base_location = location(base_reg);
+-    if (base_location != NULL) {
++    if (base_location != nullptr) {
+       return base_location + offset_in_bytes;
+     } else {
+-      return NULL;
++      return nullptr;
+     }
+   } else {
+     return location(base_reg->next(slot_idx));
+diff --git a/src/hotspot/cpu/aarch64/registerMap_aarch64.hpp b/src/hotspot/cpu/aarch64/registerMap_aarch64.hpp
+index 1f84b4d2d3e..e2a476613d9 100644
+--- a/src/hotspot/cpu/aarch64/registerMap_aarch64.hpp
++++ b/src/hotspot/cpu/aarch64/registerMap_aarch64.hpp
+@@ -32,7 +32,7 @@
+  private:
+   // This is the hook for finding a register in an "well-known" location,
+   // such as a register block of a predetermined format.
+-  address pd_location(VMReg reg) const { return NULL; }
++  address pd_location(VMReg reg) const { return nullptr; }
+   address pd_location(VMReg base_reg, int slot_idx) const;
+ 
+   // no PD state to clear or copy:
+diff --git a/src/hotspot/cpu/aarch64/sharedRuntime_aarch64.cpp b/src/hotspot/cpu/aarch64/sharedRuntime_aarch64.cpp
+index 83e9be0b031..bdd152edff4 100644
+--- a/src/hotspot/cpu/aarch64/sharedRuntime_aarch64.cpp
++++ b/src/hotspot/cpu/aarch64/sharedRuntime_aarch64.cpp
+@@ -554,7 +554,7 @@ void SharedRuntime::gen_i2c_adapter(MacroAssembler *masm,
+   // caller, but with an uncorrected stack, causing delayed havoc.
+ 
+   if (VerifyAdapterCalls &&
+-      (Interpreter::code() != NULL || StubRoutines::code1() != NULL)) {
++      (Interpreter::code() != nullptr || StubRoutines::code1() != nullptr)) {
+ #if 0
+     // So, let's test for cascading c2i/i2c adapters right now.
+     //  assert(Interpreter::contains($return_addr) ||
+@@ -562,15 +562,15 @@ void SharedRuntime::gen_i2c_adapter(MacroAssembler *masm,
+     //         "i2c adapter must return to an interpreter frame");
+     __ block_comment("verify_i2c { ");
+     Label L_ok;
+-    if (Interpreter::code() != NULL)
++    if (Interpreter::code() != nullptr)
+       range_check(masm, rax, r11,
+                   Interpreter::code()->code_start(), Interpreter::code()->code_end(),
+                   L_ok);
+-    if (StubRoutines::code1() != NULL)
++    if (StubRoutines::code1() != nullptr)
+       range_check(masm, rax, r11,
+                   StubRoutines::code1()->code_begin(), StubRoutines::code1()->code_end(),
+                   L_ok);
+-    if (StubRoutines::code2() != NULL)
++    if (StubRoutines::code2() != nullptr)
+       range_check(masm, rax, r11,
+                   StubRoutines::code2()->code_begin(), StubRoutines::code2()->code_end(),
+                   L_ok);
+@@ -748,7 +748,7 @@ AdapterHandlerEntry* SharedRuntime::generate_i2c2i_adapters(MacroAssembler *masm
+   address c2i_entry = __ pc();
+ 
+   // Class initialization barrier for static methods
+-  address c2i_no_clinit_check_entry = NULL;
++  address c2i_no_clinit_check_entry = nullptr;
+   if (VM_Version::supports_fast_class_init_checks()) {
+     Label L_skip_barrier;
+ 
+@@ -778,7 +778,7 @@ static int c_calling_convention_priv(const BasicType *sig_bt,
+                                          VMRegPair *regs,
+                                          VMRegPair *regs2,
+                                          int total_args_passed) {
+-  assert(regs2 == NULL, "not needed on AArch64");
++  assert(regs2 == nullptr, "not needed on AArch64");
+ 
+ // We return the amount of VMRegImpl stack slots we need to reserve for all
+ // the arguments NOT counting out_preserve_stack_slots.
+@@ -920,7 +920,7 @@ static void object_move(MacroAssembler* masm,
+ 
+   Register rHandle = dst.first()->is_stack() ? rscratch2 : dst.first()->as_Register();
+ 
+-  // See if oop is NULL if it is we need no handle
++  // See if oop is nullptr if it is we need no handle
+ 
+   if (src.first()->is_stack()) {
+ 
+@@ -933,13 +933,13 @@ static void object_move(MacroAssembler* masm,
+ 
+     __ ldr(rscratch1, Address(rfp, reg2offset_in(src.first())));
+     __ lea(rHandle, Address(rfp, reg2offset_in(src.first())));
+-    // conditionally move a NULL
++    // conditionally move a nullptr
+     __ cmp(rscratch1, zr);
+     __ csel(rHandle, zr, rHandle, Assembler::EQ);
+   } else {
+ 
+     // Oop is in an a register we must store it to the space we reserve
+-    // on the stack for oop_handles and pass a handle if oop is non-NULL
++    // on the stack for oop_handles and pass a handle if oop is non-nullptr
+ 
+     const Register rOop = src.first()->as_Register();
+     int oop_slot;
+@@ -966,7 +966,7 @@ static void object_move(MacroAssembler* masm,
+     int offset = oop_slot*VMRegImpl::stack_slot_size;
+ 
+     map->set_oop(VMRegImpl::stack2reg(oop_slot));
+-    // Store oop in handle area, may be NULL
++    // Store oop in handle area, may be nullptr
+     __ str(rOop, Address(sp, offset));
+     if (is_receiver) {
+       *receiver_offset = offset;
+@@ -974,7 +974,7 @@ static void object_move(MacroAssembler* masm,
+ 
+     __ cmp(rOop, zr);
+     __ lea(rHandle, Address(sp, offset));
+-    // conditionally move a NULL
++    // conditionally move a nullptr
+     __ csel(rHandle, zr, rHandle, Assembler::EQ);
+   }
+ 
+@@ -1137,8 +1137,8 @@ class ComputeMoveOrder: public StackObj {
+     , _src_index(src_index)
+     , _dst_index(dst_index)
+     , _processed(false)
+-    , _next(NULL)
+-    , _prev(NULL) { Unimplemented(); }
++    , _next(nullptr)
++    , _prev(nullptr) { Unimplemented(); }
+ 
+     VMRegPair src() const              { Unimplemented(); return _src; }
+     int src_id() const                 { Unimplemented(); return 0; }
+@@ -1310,15 +1310,15 @@ nmethod* SharedRuntime::generate_native_wrapper(MacroAssembler* masm,
+                                        stack_slots / VMRegImpl::slots_per_word,
+                                        in_ByteSize(-1),
+                                        in_ByteSize(-1),
+-                                       (OopMapSet*)NULL);
++                                       nullptr);
+   }
+   bool is_critical_native = true;
+   address native_func = critical_entry;
+-  if (native_func == NULL) {
++  if (native_func == nullptr) {
+     native_func = method->native_function();
+     is_critical_native = false;
+   }
+-  assert(native_func != NULL, "must have function");
++  assert(native_func != nullptr, "must have function");
+ 
+   // An OopMap for lock (and class if static)
+   OopMapSet *oop_maps = new OopMapSet();
+@@ -1347,7 +1347,7 @@ nmethod* SharedRuntime::generate_native_wrapper(MacroAssembler* masm,
+ 
+   BasicType* out_sig_bt = NEW_RESOURCE_ARRAY(BasicType, total_c_args);
+   VMRegPair* out_regs   = NEW_RESOURCE_ARRAY(VMRegPair, total_c_args);
+-  BasicType* in_elem_bt = NULL;
++  BasicType* in_elem_bt = nullptr;
+ 
+   int argc = 0;
+   if (!is_critical_native) {
+@@ -1385,10 +1385,10 @@ nmethod* SharedRuntime::generate_native_wrapper(MacroAssembler* masm,
+   // Now figure out where the args must be stored and how much stack space
+   // they require.
+   int out_arg_slots;
+-  out_arg_slots = c_calling_convention_priv(out_sig_bt, out_regs, NULL, total_c_args);
++  out_arg_slots = c_calling_convention_priv(out_sig_bt, out_regs, nullptr, total_c_args);
+ 
+   if (out_arg_slots < 0) {
+-    return NULL;
++    return nullptr;
+   }
+ 
+   // Compute framesize for the wrapper.  We need to handlize all oops in
+@@ -1785,7 +1785,7 @@ nmethod* SharedRuntime::generate_native_wrapper(MacroAssembler* masm,
+ 
+     // src -> dest iff dest == r0 else r0 <- dest
+     { Label here;
+-      __ cmpxchg_obj_header(r0, lock_reg, obj_reg, rscratch1, lock_done, /*fallthrough*/NULL);
++      __ cmpxchg_obj_header(r0, lock_reg, obj_reg, rscratch1, lock_done, /*fallthrough*/nullptr);
+     }
+ 
+     // Hmm should this move to the slow path code area???
+@@ -2186,7 +2186,7 @@ void SharedRuntime::generate_deopt_blob() {
+   CodeBuffer buffer("deopt_blob", 2048+pad, 1024);
+   MacroAssembler* masm = new MacroAssembler(&buffer);
+   int frame_size_in_words;
+-  OopMap* map = NULL;
++  OopMap* map = nullptr;
+   OopMapSet *oop_maps = new OopMapSet();
+   RegisterSaver reg_save(COMPILER2_OR_JVMCI != 0);
+ 
+@@ -2392,7 +2392,7 @@ void SharedRuntime::generate_deopt_blob() {
+   __ cmpw(rcpool, Deoptimization::Unpack_exception);   // Was exception pending?
+   __ br(Assembler::NE, noException);
+   __ ldr(r0, Address(rthread, JavaThread::exception_oop_offset()));
+-  // QQQ this is useless it was NULL above
++  // QQQ this is useless it was null above
+   __ ldr(r3, Address(rthread, JavaThread::exception_pc_offset()));
+   __ str(zr, Address(rthread, JavaThread::exception_oop_offset()));
+   __ str(zr, Address(rthread, JavaThread::exception_pc_offset()));
+@@ -2769,7 +2769,7 @@ SafepointBlob* SharedRuntime::generate_handler_blob(address call_ptr, int poll_t
+   MacroAssembler* masm = new MacroAssembler(&buffer);
+ 
+   address start   = __ pc();
+-  address call_pc = NULL;
++  address call_pc = nullptr;
+   int frame_size_in_words;
+   bool cause_return = (poll_type == POLL_AT_RETURN);
+   RegisterSaver reg_save(poll_type == POLL_AT_VECTOR_LOOP /* save_vectors */);
+@@ -2877,7 +2877,7 @@ SafepointBlob* SharedRuntime::generate_handler_blob(address call_ptr, int poll_t
+ // must do any gc of the args.
+ //
+ RuntimeStub* SharedRuntime::generate_resolve_blob(address destination, const char* name) {
+-  assert (StubRoutines::forward_exception_entry() != NULL, "must be generated before");
++  assert (StubRoutines::forward_exception_entry() != nullptr, "must be generated before");
+ 
+   // allocate space for the code
+   ResourceMark rm;
+@@ -2889,7 +2889,7 @@ RuntimeStub* SharedRuntime::generate_resolve_blob(address destination, const cha
+   RegisterSaver reg_save(false /* save_vectors */);
+ 
+   OopMapSet *oop_maps = new OopMapSet();
+-  OopMap* map = NULL;
++  OopMap* map = nullptr;
+ 
+   int start = __ offset();
+ 
+@@ -3116,7 +3116,7 @@ public:
+      _output_registers(output_registers),
+      _frame_complete(0),
+      _framesize(0),
+-     _oop_maps(NULL) {
++     _oop_maps(nullptr) {
+     assert(_output_registers.length() <= 1
+            || (_output_registers.length() == 2 && !_output_registers.at(1)->is_valid()), "no multi-reg returns");
+   }
+diff --git a/src/hotspot/cpu/aarch64/stubGenerator_aarch64.cpp b/src/hotspot/cpu/aarch64/stubGenerator_aarch64.cpp
+index 4920b7cb47c..7b325e2796f 100644
+--- a/src/hotspot/cpu/aarch64/stubGenerator_aarch64.cpp
++++ b/src/hotspot/cpu/aarch64/stubGenerator_aarch64.cpp
+@@ -433,7 +433,7 @@ class StubGenerator: public StubCodeGenerator {
+     __ strw(rscratch1, Address(rthread, Thread::exception_line_offset()));
+ 
+     // complete return to VM
+-    assert(StubRoutines::_call_stub_return_address != NULL,
++    assert(StubRoutines::_call_stub_return_address != nullptr,
+            "_call_stub_return_address must have been generated before");
+     __ b(StubRoutines::_call_stub_return_address);
+ 
+@@ -561,7 +561,7 @@ class StubGenerator: public StubCodeGenerator {
+ 
+     // object is in r0
+     // make sure object is 'reasonable'
+-    __ cbz(r0, exit); // if obj is NULL it is OK
++    __ cbz(r0, exit); // if obj is null it is OK
+ 
+ #if INCLUDE_ZGC
+     if (UseZGC) {
+@@ -585,7 +585,7 @@ class StubGenerator: public StubCodeGenerator {
+ 
+     // make sure klass is 'reasonable', which is not zero.
+     __ load_klass(r0, r0);  // get klass
+-    __ cbz(r0, error);      // if klass is NULL it is broken
++    __ cbz(r0, error);      // if klass is null it is broken
+ 
+     // return if everything seems ok
+     __ bind(exit);
+@@ -1379,7 +1379,7 @@ class StubGenerator: public StubCodeGenerator {
+     address start = __ pc();
+     __ enter();
+ 
+-    if (entry != NULL) {
++    if (entry != nullptr) {
+       *entry = __ pc();
+       // caller can pass a 64-bit byte count here (from Unsafe.copyMemory)
+       BLOCK_COMMENT("Entry:");
+@@ -1445,7 +1445,7 @@ class StubGenerator: public StubCodeGenerator {
+     address start = __ pc();
+     __ enter();
+ 
+-    if (entry != NULL) {
++    if (entry != nullptr) {
+       *entry = __ pc();
+       // caller can pass a 64-bit byte count here (from Unsafe.copyMemory)
+       BLOCK_COMMENT("Entry:");
+@@ -1723,9 +1723,9 @@ class StubGenerator: public StubCodeGenerator {
+ 
+     Label L_miss;
+ 
+-    __ check_klass_subtype_fast_path(sub_klass, super_klass, noreg,        &L_success, &L_miss, NULL,
++    __ check_klass_subtype_fast_path(sub_klass, super_klass, noreg,        &L_success, &L_miss, nullptr,
+                                      super_check_offset);
+-    __ check_klass_subtype_slow_path(sub_klass, super_klass, noreg, noreg, &L_success, NULL);
++    __ check_klass_subtype_slow_path(sub_klass, super_klass, noreg, noreg, &L_success, nullptr);
+ 
+     // Fall through on failure!
+     __ BIND(L_miss);
+@@ -1793,7 +1793,7 @@ class StubGenerator: public StubCodeGenerator {
+ #endif //ASSERT
+ 
+     // Caller of this entry point must set up the argument registers.
+-    if (entry != NULL) {
++    if (entry != nullptr) {
+       *entry = __ pc();
+       BLOCK_COMMENT("Entry:");
+     }
+@@ -2025,19 +2025,19 @@ class StubGenerator: public StubCodeGenerator {
+     // (2) src_pos must not be negative.
+     // (3) dst_pos must not be negative.
+     // (4) length  must not be negative.
+-    // (5) src klass and dst klass should be the same and not NULL.
++    // (5) src klass and dst klass should be the same and not null.
+     // (6) src and dst should be arrays.
+     // (7) src_pos + length must not exceed length of src.
+     // (8) dst_pos + length must not exceed length of dst.
+     //
+ 
+-    //  if (src == NULL) return -1;
++    //  if (src == nullptr) return -1;
+     __ cbz(src, L_failed);
+ 
+     //  if (src_pos < 0) return -1;
+     __ tbnz(src_pos, 31, L_failed);  // i.e. sign bit set
+ 
+-    //  if (dst == NULL) return -1;
++    //  if (dst == nullptr) return -1;
+     __ cbz(dst, L_failed);
+ 
+     //  if (dst_pos < 0) return -1;
+@@ -2054,11 +2054,11 @@ class StubGenerator: public StubCodeGenerator {
+ 
+     __ load_klass(scratch_src_klass, src);
+ #ifdef ASSERT
+-    //  assert(src->klass() != NULL);
++    //  assert(src->klass() != nullptr);
+     {
+       BLOCK_COMMENT("assert klasses not null {");
+       Label L1, L2;
+-      __ cbnz(scratch_src_klass, L2);   // it is broken if klass is NULL
++      __ cbnz(scratch_src_klass, L2);   // it is broken if klass is null
+       __ bind(L1);
+       __ stop("broken null klass");
+       __ bind(L2);
+@@ -2457,7 +2457,7 @@ class StubGenerator: public StubCodeGenerator {
+                                                                                   "jbyte_arraycopy");
+     StubRoutines::_arrayof_jbyte_disjoint_arraycopy = generate_disjoint_byte_copy(true, &entry,
+                                                                                   "arrayof_jbyte_disjoint_arraycopy");
+-    StubRoutines::_arrayof_jbyte_arraycopy          = generate_conjoint_byte_copy(true, entry, NULL,
++    StubRoutines::_arrayof_jbyte_arraycopy          = generate_conjoint_byte_copy(true, entry, nullptr,
+                                                                                   "arrayof_jbyte_arraycopy");
+ 
+     //*** jshort
+@@ -2469,7 +2469,7 @@ class StubGenerator: public StubCodeGenerator {
+                                                                                     "jshort_arraycopy");
+     StubRoutines::_arrayof_jshort_disjoint_arraycopy = generate_disjoint_short_copy(true, &entry,
+                                                                                     "arrayof_jshort_disjoint_arraycopy");
+-    StubRoutines::_arrayof_jshort_arraycopy          = generate_conjoint_short_copy(true, entry, NULL,
++    StubRoutines::_arrayof_jshort_arraycopy          = generate_conjoint_short_copy(true, entry, nullptr,
+                                                                                     "arrayof_jshort_arraycopy");
+ 
+     //*** jint
+@@ -2512,7 +2512,7 @@ class StubGenerator: public StubCodeGenerator {
+         = generate_disjoint_oop_copy(aligned, &entry, "arrayof_oop_disjoint_arraycopy_uninit",
+                                      /*dest_uninitialized*/true);
+       StubRoutines::_arrayof_oop_arraycopy_uninit
+-        = generate_conjoint_oop_copy(aligned, entry, NULL, "arrayof_oop_arraycopy_uninit",
++        = generate_conjoint_oop_copy(aligned, entry, nullptr, "arrayof_oop_arraycopy_uninit",
+                                      /*dest_uninitialized*/true);
+     }
+ 
+@@ -2522,7 +2522,7 @@ class StubGenerator: public StubCodeGenerator {
+     StubRoutines::_oop_arraycopy_uninit              = StubRoutines::_arrayof_oop_arraycopy_uninit;
+ 
+     StubRoutines::_checkcast_arraycopy        = generate_checkcast_copy("checkcast_arraycopy", &entry_checkcast_arraycopy);
+-    StubRoutines::_checkcast_arraycopy_uninit = generate_checkcast_copy("checkcast_arraycopy_uninit", NULL,
++    StubRoutines::_checkcast_arraycopy_uninit = generate_checkcast_copy("checkcast_arraycopy_uninit", nullptr,
+                                                                         /*dest_uninitialized*/true);
+ 
+     StubRoutines::_unsafe_arraycopy    = generate_unsafe_copy("unsafe_arraycopy",
+@@ -7586,7 +7586,7 @@ class StubGenerator: public StubCodeGenerator {
+     StubRoutines::aarch64::_large_byte_array_inflate = generate_large_byte_array_inflate();
+ 
+     BarrierSetNMethod* bs_nm = BarrierSet::barrier_set()->barrier_set_nmethod();
+-    if (bs_nm != NULL) {
++    if (bs_nm != nullptr) {
+       StubRoutines::aarch64::_method_entry_barrier = generate_method_entry_barrier();
+     }
+ #ifdef COMPILER2
+@@ -7700,7 +7700,7 @@ class StubGenerator: public StubCodeGenerator {
+ 
+ #define UCM_TABLE_MAX_ENTRIES 8
+ void StubGenerator_generate(CodeBuffer* code, bool all) {
+-  if (UnsafeCopyMemory::_table == NULL) {
++  if (UnsafeCopyMemory::_table == nullptr) {
+     UnsafeCopyMemory::create_table(UCM_TABLE_MAX_ENTRIES);
+   }
+   StubGenerator g(code, all);
+diff --git a/src/hotspot/cpu/aarch64/stubRoutines_aarch64.cpp b/src/hotspot/cpu/aarch64/stubRoutines_aarch64.cpp
+index 9e16a1f9f88..baba18e9b0b 100644
+--- a/src/hotspot/cpu/aarch64/stubRoutines_aarch64.cpp
++++ b/src/hotspot/cpu/aarch64/stubRoutines_aarch64.cpp
+@@ -33,30 +33,30 @@
+ // Implementation of the platform-specific part of StubRoutines - for
+ // a description of how to extend it, see the stubRoutines.hpp file.
+ 
+-address StubRoutines::aarch64::_get_previous_sp_entry = NULL;
++address StubRoutines::aarch64::_get_previous_sp_entry = nullptr;
+ 
+-address StubRoutines::aarch64::_f2i_fixup = NULL;
+-address StubRoutines::aarch64::_f2l_fixup = NULL;
+-address StubRoutines::aarch64::_d2i_fixup = NULL;
+-address StubRoutines::aarch64::_d2l_fixup = NULL;
+-address StubRoutines::aarch64::_vector_iota_indices = NULL;
+-address StubRoutines::aarch64::_float_sign_mask = NULL;
+-address StubRoutines::aarch64::_float_sign_flip = NULL;
+-address StubRoutines::aarch64::_double_sign_mask = NULL;
+-address StubRoutines::aarch64::_double_sign_flip = NULL;
+-address StubRoutines::aarch64::_zero_blocks = NULL;
+-address StubRoutines::aarch64::_has_negatives = NULL;
+-address StubRoutines::aarch64::_has_negatives_long = NULL;
+-address StubRoutines::aarch64::_large_array_equals = NULL;
+-address StubRoutines::aarch64::_compare_long_string_LL = NULL;
+-address StubRoutines::aarch64::_compare_long_string_UU = NULL;
+-address StubRoutines::aarch64::_compare_long_string_LU = NULL;
+-address StubRoutines::aarch64::_compare_long_string_UL = NULL;
+-address StubRoutines::aarch64::_string_indexof_linear_ll = NULL;
+-address StubRoutines::aarch64::_string_indexof_linear_uu = NULL;
+-address StubRoutines::aarch64::_string_indexof_linear_ul = NULL;
+-address StubRoutines::aarch64::_large_byte_array_inflate = NULL;
+-address StubRoutines::aarch64::_method_entry_barrier = NULL;
++address StubRoutines::aarch64::_f2i_fixup = nullptr;
++address StubRoutines::aarch64::_f2l_fixup = nullptr;
++address StubRoutines::aarch64::_d2i_fixup = nullptr;
++address StubRoutines::aarch64::_d2l_fixup = nullptr;
++address StubRoutines::aarch64::_vector_iota_indices = nullptr;
++address StubRoutines::aarch64::_float_sign_mask = nullptr;
++address StubRoutines::aarch64::_float_sign_flip = nullptr;
++address StubRoutines::aarch64::_double_sign_mask = nullptr;
++address StubRoutines::aarch64::_double_sign_flip = nullptr;
++address StubRoutines::aarch64::_zero_blocks = nullptr;
++address StubRoutines::aarch64::_has_negatives = nullptr;
++address StubRoutines::aarch64::_has_negatives_long = nullptr;
++address StubRoutines::aarch64::_large_array_equals = nullptr;
++address StubRoutines::aarch64::_compare_long_string_LL = nullptr;
++address StubRoutines::aarch64::_compare_long_string_UU = nullptr;
++address StubRoutines::aarch64::_compare_long_string_LU = nullptr;
++address StubRoutines::aarch64::_compare_long_string_UL = nullptr;
++address StubRoutines::aarch64::_string_indexof_linear_ll = nullptr;
++address StubRoutines::aarch64::_string_indexof_linear_uu = nullptr;
++address StubRoutines::aarch64::_string_indexof_linear_ul = nullptr;
++address StubRoutines::aarch64::_large_byte_array_inflate = nullptr;
++address StubRoutines::aarch64::_method_entry_barrier = nullptr;
+ 
+ static void empty_spin_wait() { }
+ address StubRoutines::aarch64::_spin_wait = CAST_FROM_FN_PTR(address, empty_spin_wait);
+diff --git a/src/hotspot/cpu/aarch64/templateInterpreterGenerator_aarch64.cpp b/src/hotspot/cpu/aarch64/templateInterpreterGenerator_aarch64.cpp
+index 807ffebe5b6..d8d4c8c541c 100644
+--- a/src/hotspot/cpu/aarch64/templateInterpreterGenerator_aarch64.cpp
++++ b/src/hotspot/cpu/aarch64/templateInterpreterGenerator_aarch64.cpp
+@@ -103,7 +103,7 @@ address TemplateInterpreterGenerator::generate_slow_signature_handler() {
+   //        stack args              <- esp
+   //        garbage
+   //        expression stack bottom
+-  //        bcp (NULL)
++  //        bcp (null)
+   //        ...
+ 
+   // Restore LR
+@@ -150,7 +150,7 @@ address TemplateInterpreterGenerator::generate_math_entry(AbstractInterpreter::M
+   // r13: sender sp
+   // esp: args
+ 
+-  if (!InlineIntrinsics) return NULL; // Generate a vanilla entry
++  if (!InlineIntrinsics) return nullptr; // Generate a vanilla entry
+ 
+   // These don't need a safepoint check because they aren't virtually
+   // callable. We won't enter these intrinsics from compiled code.
+@@ -168,7 +168,7 @@ address TemplateInterpreterGenerator::generate_math_entry(AbstractInterpreter::M
+   //        [ arg ]
+   // retaddr in lr
+ 
+-  address entry_point = NULL;
++  address entry_point = nullptr;
+   Register continuation = lr;
+   switch (kind) {
+   case Interpreter::java_lang_math_abs:
+@@ -248,49 +248,49 @@ void TemplateInterpreterGenerator::generate_transcendental_entry(AbstractInterpr
+   address fn;
+   switch (kind) {
+   case Interpreter::java_lang_math_sin :
+-    if (StubRoutines::dsin() == NULL) {
++    if (StubRoutines::dsin() == nullptr) {
+       fn = CAST_FROM_FN_PTR(address, SharedRuntime::dsin);
+     } else {
+       fn = CAST_FROM_FN_PTR(address, StubRoutines::dsin());
+     }
+     break;
+   case Interpreter::java_lang_math_cos :
+-    if (StubRoutines::dcos() == NULL) {
++    if (StubRoutines::dcos() == nullptr) {
+       fn = CAST_FROM_FN_PTR(address, SharedRuntime::dcos);
+     } else {
+       fn = CAST_FROM_FN_PTR(address, StubRoutines::dcos());
+     }
+     break;
+   case Interpreter::java_lang_math_tan :
+-    if (StubRoutines::dtan() == NULL) {
++    if (StubRoutines::dtan() == nullptr) {
+       fn = CAST_FROM_FN_PTR(address, SharedRuntime::dtan);
+     } else {
+       fn = CAST_FROM_FN_PTR(address, StubRoutines::dtan());
+     }
+     break;
+   case Interpreter::java_lang_math_log :
+-    if (StubRoutines::dlog() == NULL) {
++    if (StubRoutines::dlog() == nullptr) {
+       fn = CAST_FROM_FN_PTR(address, SharedRuntime::dlog);
+     } else {
+       fn = CAST_FROM_FN_PTR(address, StubRoutines::dlog());
+     }
+     break;
+   case Interpreter::java_lang_math_log10 :
+-    if (StubRoutines::dlog10() == NULL) {
++    if (StubRoutines::dlog10() == nullptr) {
+       fn = CAST_FROM_FN_PTR(address, SharedRuntime::dlog10);
+     } else {
+       fn = CAST_FROM_FN_PTR(address, StubRoutines::dlog10());
+     }
+     break;
+   case Interpreter::java_lang_math_exp :
+-    if (StubRoutines::dexp() == NULL) {
++    if (StubRoutines::dexp() == nullptr) {
+       fn = CAST_FROM_FN_PTR(address, SharedRuntime::dexp);
+     } else {
+       fn = CAST_FROM_FN_PTR(address, StubRoutines::dexp());
+     }
+     break;
+   case Interpreter::java_lang_math_pow :
+-    if (StubRoutines::dpow() == NULL) {
++    if (StubRoutines::dpow() == nullptr) {
+       fn = CAST_FROM_FN_PTR(address, SharedRuntime::dpow);
+     } else {
+       fn = CAST_FROM_FN_PTR(address, StubRoutines::dpow());
+@@ -298,7 +298,7 @@ void TemplateInterpreterGenerator::generate_transcendental_entry(AbstractInterpr
+     break;
+   default:
+     ShouldNotReachHere();
+-    fn = NULL;  // unreachable
++    fn = nullptr;  // unreachable
+   }
+   __ mov(rscratch1, fn);
+   __ blr(rscratch1);
+@@ -314,7 +314,7 @@ address TemplateInterpreterGenerator::generate_abstract_entry(void) {
+ 
+   // abstract method entry
+ 
+-  //  pop return address, reset last_sp to NULL
++  //  pop return address, reset last_sp to null
+   __ empty_expression_stack();
+   __ restore_bcp();      // bcp must be correct for exception handler   (was destroyed)
+   __ restore_locals();   // make sure locals pointer is correct as well (was destroyed)
+@@ -399,7 +399,7 @@ address TemplateInterpreterGenerator::generate_ClassCastException_handler() {
+ 
+ address TemplateInterpreterGenerator::generate_exception_handler_common(
+         const char* name, const char* message, bool pass_oop) {
+-  assert(!pass_oop || message == NULL, "either oop or message but not both");
++  assert(!pass_oop || message == nullptr, "either oop or message but not both");
+   address entry = __ pc();
+   if (pass_oop) {
+     // object is at TOS
+@@ -416,9 +416,9 @@ address TemplateInterpreterGenerator::generate_exception_handler_common(
+                                     create_klass_exception),
+                c_rarg1, c_rarg2);
+   } else {
+-    // kind of lame ExternalAddress can't take NULL because
++    // kind of lame ExternalAddress can't take null because
+     // external_word_Relocation will assert.
+-    if (message != NULL) {
++    if (message != nullptr) {
+       __ lea(c_rarg2, Address((address)message));
+     } else {
+       __ mov(c_rarg2, NULL_WORD);
+@@ -437,7 +437,7 @@ address TemplateInterpreterGenerator::generate_return_entry_for(TosState state,
+ 
+   // Restore stack bottom in case i2c adjusted stack
+   __ ldr(esp, Address(rfp, frame::interpreter_frame_last_sp_offset * wordSize));
+-  // and NULL it as marker that esp is now tos until next java call
++  // and null it as marker that esp is now tos until next java call
+   __ str(zr, Address(rfp, frame::interpreter_frame_last_sp_offset * wordSize));
+   __ restore_bcp();
+   __ restore_locals();
+@@ -497,7 +497,7 @@ address TemplateInterpreterGenerator::generate_deopt_entry_for(TosState state,
+ 
+   // Restore expression stack pointer
+   __ ldr(esp, Address(rfp, frame::interpreter_frame_last_sp_offset * wordSize));
+-  // NULL last_sp until next java call
++  // null last_sp until next java call
+   __ str(zr, Address(rfp, frame::interpreter_frame_last_sp_offset * wordSize));
+ 
+ #if INCLUDE_JVMCI
+@@ -536,7 +536,7 @@ address TemplateInterpreterGenerator::generate_deopt_entry_for(TosState state,
+     __ bind(L);
+   }
+ 
+-  if (continuation == NULL) {
++  if (continuation == nullptr) {
+     __ dispatch_next(state, step);
+   } else {
+     __ jump_to_entry(continuation);
+@@ -627,8 +627,8 @@ void TemplateInterpreterGenerator::generate_counter_overflow(Label& do_continue)
+   // InterpreterRuntime::frequency_counter_overflow takes two
+   // arguments, the first (thread) is passed by call_VM, the second
+   // indicates if the counter overflow occurs at a backwards branch
+-  // (NULL bcp).  We pass zero for it.  The call returns the address
+-  // of the verified entry point for the method or NULL if the
++  // (null bcp).  We pass zero for it.  The call returns the address
++  // of the verified entry point for the method or null if the
+   // compilation did not complete (either went background or bailed
+   // out).
+   __ mov(c_rarg1, 0);
+@@ -720,7 +720,7 @@ void TemplateInterpreterGenerator::generate_stack_overflow_check(void) {
+ 
+   // Note: the restored frame is not necessarily interpreted.
+   // Use the shared runtime version of the StackOverflowError.
+-  assert(StubRoutines::throw_StackOverflowError_entry() != NULL, "stub not yet generated");
++  assert(StubRoutines::throw_StackOverflowError_entry() != nullptr, "stub not yet generated");
+   __ far_jump(RuntimeAddress(StubRoutines::throw_StackOverflowError_entry()));
+ 
+   // all done with frame size check
+@@ -770,7 +770,7 @@ void TemplateInterpreterGenerator::lock_method() {
+     {
+       Label L;
+       __ cbnz(r0, L);
+-      __ stop("synchronization object is NULL");
++      __ stop("synchronization object is null");
+       __ bind(L);
+     }
+ #endif // ASSERT
+@@ -895,7 +895,7 @@ address TemplateInterpreterGenerator::generate_Reference_get_entry(void) {
+ 
+   Label slow_path;
+   const Register local_0 = c_rarg0;
+-  // Check if local 0 != NULL
++  // Check if local 0 != null
+   // If the receiver is null then it is OK to jump to the slow path.
+   __ ldr(local_0, Address(esp, 0));
+   __ cbz(local_0, slow_path);
+@@ -964,7 +964,7 @@ address TemplateInterpreterGenerator::generate_CRC32_update_entry() {
+     __ jump_to_entry(Interpreter::entry_for_kind(Interpreter::native));
+     return entry;
+   }
+-  return NULL;
++  return nullptr;
+ }
+ 
+ /**
+@@ -1019,7 +1019,7 @@ address TemplateInterpreterGenerator::generate_CRC32_updateBytes_entry(AbstractI
+     __ jump_to_entry(Interpreter::entry_for_kind(Interpreter::native));
+     return entry;
+   }
+-  return NULL;
++  return nullptr;
+ }
+ 
+ /**
+@@ -1060,7 +1060,7 @@ address TemplateInterpreterGenerator::generate_CRC32C_updateBytes_entry(Abstract
+ 
+     return entry;
+   }
+-  return NULL;
++  return nullptr;
+ }
+ 
+ void TemplateInterpreterGenerator::bang_stack_shadow_pages(bool native_call) {
+@@ -1819,7 +1819,7 @@ void TemplateInterpreterGenerator::generate_throw_exception() {
+     __ br(Assembler::NE, L_done);
+ 
+     // The member name argument must be restored if _invokestatic is re-executed after a PopFrame call.
+-    // Detect such a case in the InterpreterRuntime function and return the member name argument, or NULL.
++    // Detect such a case in the InterpreterRuntime function and return the member name argument, or null.
+ 
+     __ ldr(c_rarg0, Address(rlocals, 0));
+     __ call_VM(r0, CAST_FROM_FN_PTR(address, InterpreterRuntime::member_name_arg_or_null), c_rarg0, rmethod, rbcp);
+@@ -1983,7 +1983,7 @@ void TemplateInterpreterGenerator::trace_bytecode(Template* t) {
+   // The run-time runtime saves the right registers, depending on
+   // the tosca in-state for the given template.
+ 
+-  assert(Interpreter::trace_code(t->tos_in()) != NULL,
++  assert(Interpreter::trace_code(t->tos_in()) != nullptr,
+          "entry must have been generated");
+   __ bl(Interpreter::trace_code(t->tos_in()));
+   __ reinit_heapbase();
+diff --git a/src/hotspot/cpu/aarch64/templateTable_aarch64.cpp b/src/hotspot/cpu/aarch64/templateTable_aarch64.cpp
+index 1b243546042..cb3df9316e7 100644
+--- a/src/hotspot/cpu/aarch64/templateTable_aarch64.cpp
++++ b/src/hotspot/cpu/aarch64/templateTable_aarch64.cpp
+@@ -139,8 +139,8 @@ static Assembler::Condition j_not(TemplateTable::Condition cc) {
+ 
+ 
+ // Miscelaneous helper routines
+-// Store an oop (or NULL) at the Address described by obj.
+-// If val == noreg this means store a NULL
++// Store an oop (or null) at the Address described by obj.
++// If val == noreg this means store a null
+ static void do_oop_store(InterpreterMacroAssembler* _masm,
+                          Address dst,
+                          Register val,
+@@ -419,7 +419,7 @@ void TemplateTable::fast_aldc(LdcType type)
+     __ resolve_oop_handle(tmp);
+     __ cmpoop(result, tmp);
+     __ br(Assembler::NE, notNull);
+-    __ mov(result, 0);  // NULL object reference
++    __ mov(result, 0);  // null object reference
+     __ bind(notNull);
+   }
+ 
+@@ -1116,7 +1116,7 @@ void TemplateTable::aastore() {
+   index_check(r3, r2);     // kills r1
+   __ add(r4, r2, arrayOopDesc::base_offset_in_bytes(T_OBJECT) >> LogBytesPerHeapOop);
+ 
+-  // do array store check - check for NULL value first
++  // do array store check - check for null value first
+   __ cbz(r0, is_null);
+ 
+   // Move subklass into r1
+@@ -1145,11 +1145,11 @@ void TemplateTable::aastore() {
+   do_oop_store(_masm, element_address, r0, IS_ARRAY);
+   __ b(done);
+ 
+-  // Have a NULL in r0, r3=array, r2=index.  Store NULL at ary[idx]
++  // Have a null in r0, r3=array, r2=index.  Store null at ary[idx]
+   __ bind(is_null);
+   __ profile_null_seen(r2);
+ 
+-  // Store a NULL
++  // Store a null
+   // Clobbers: r10, r11, r3
+   do_oop_store(_masm, element_address, noreg, IS_ARRAY);
+ 
+@@ -1873,7 +1873,7 @@ void TemplateTable::branch(bool is_jsr, bool is_wide)
+                r2);
+     __ load_unsigned_byte(r1, Address(rbcp, 0));  // restore target bytecode
+ 
+-    // r0: osr nmethod (osr ok) or NULL (osr not possible)
++    // r0: osr nmethod (osr ok) or null (osr not possible)
+     // w1: target bytecode
+     // r2: scratch
+     __ cbz(r0, dispatch);     // test result -- no osr if null
+@@ -2283,7 +2283,7 @@ void TemplateTable::resolve_cache_and_index(int byte_no,
+   if (VM_Version::supports_fast_class_init_checks() && bytecode() == Bytecodes::_invokestatic) {
+     __ load_resolved_method_at_index(byte_no, temp, Rcache);
+     __ load_method_holder(temp, temp);
+-    __ clinit_barrier(temp, rscratch1, NULL, &clinit_barrier_slow);
++    __ clinit_barrier(temp, rscratch1, nullptr, &clinit_barrier_slow);
+   }
+ }
+ 
+@@ -2373,12 +2373,12 @@ void TemplateTable::jvmti_post_field_access(Register cache, Register index,
+     __ lea(c_rarg2, Address(c_rarg2, in_bytes(ConstantPoolCache::base_offset())));
+ 
+     if (is_static) {
+-      __ mov(c_rarg1, zr); // NULL object reference
++      __ mov(c_rarg1, zr); // null object reference
+     } else {
+       __ ldr(c_rarg1, at_tos()); // get object pointer without popping it
+       __ verify_oop(c_rarg1);
+     }
+-    // c_rarg1: object pointer or NULL
++    // c_rarg1: object pointer or null
+     // c_rarg2: cache entry pointer
+     // c_rarg3: jvalue object on the stack
+     __ call_VM(noreg, CAST_FROM_FN_PTR(address,
+@@ -2626,7 +2626,7 @@ void TemplateTable::jvmti_post_field_mod(Register cache, Register index, bool is
+     __ add(c_rarg2, c_rarg2, in_bytes(cp_base_offset));
+     // object (tos)
+     __ mov(c_rarg3, esp);
+-    // c_rarg1: object pointer set up above (NULL if static)
++    // c_rarg1: object pointer set up above (null if static)
+     // c_rarg2: cache entry pointer
+     // c_rarg3: jvalue object on the stack
+     __ call_VM(noreg,
+@@ -3664,7 +3664,7 @@ void TemplateTable::checkcast()
+   __ bind(ok_is_subtype);
+   __ mov(r0, r3); // Restore object in r3
+ 
+-  // Collect counts on whether this test sees NULLs a lot or not.
++  // Collect counts on whether this test sees nulls a lot or not.
+   if (ProfileInterpreter) {
+     __ b(done);
+     __ bind(is_null);
+@@ -3717,7 +3717,7 @@ void TemplateTable::instanceof() {
+   __ bind(ok_is_subtype);
+   __ mov(r0, 1);
+ 
+-  // Collect counts on whether this test sees NULLs a lot or not.
++  // Collect counts on whether this test sees nulls a lot or not.
+   if (ProfileInterpreter) {
+     __ b(done);
+     __ bind(is_null);
+@@ -3726,8 +3726,8 @@ void TemplateTable::instanceof() {
+     __ bind(is_null);   // same as 'done'
+   }
+   __ bind(done);
+-  // r0 = 0: obj == NULL or  obj is not an instanceof the specified klass
+-  // r0 = 1: obj != NULL and obj is     an instanceof the specified klass
++  // r0 = 0: obj == null or  obj is not an instanceof the specified klass
++  // r0 = 1: obj != null and obj is     an instanceof the specified klass
+ }
+ 
+ //-----------------------------------------------------------------------------
+@@ -3787,7 +3787,7 @@ void TemplateTable::monitorenter()
+ {
+   transition(atos, vtos);
+ 
+-  // check for NULL object
++  // check for null object
+   __ null_check(r0);
+ 
+   const Address monitor_block_top(
+@@ -3799,7 +3799,7 @@ void TemplateTable::monitorenter()
+   Label allocated;
+ 
+   // initialize entry pointer
+-  __ mov(c_rarg1, zr); // points to free slot or NULL
++  __ mov(c_rarg1, zr); // points to free slot or null
+ 
+   // find a free slot in the monitor block (result in c_rarg1)
+   {
+@@ -3886,7 +3886,7 @@ void TemplateTable::monitorexit()
+ {
+   transition(atos, vtos);
+ 
+-  // check for NULL object
++  // check for null object
+   __ null_check(r0);
+ 
+   const Address monitor_block_top(
+diff --git a/src/hotspot/cpu/aarch64/vm_version_aarch64.cpp b/src/hotspot/cpu/aarch64/vm_version_aarch64.cpp
+index 55444db3da5..ea3e460f4c6 100644
+--- a/src/hotspot/cpu/aarch64/vm_version_aarch64.cpp
++++ b/src/hotspot/cpu/aarch64/vm_version_aarch64.cpp
+@@ -532,7 +532,7 @@ static bool check_info_file(const char* fpath,
+       fclose(fp);
+       return true;
+     }
+-    if (virt2 != NULL && strcasestr(line, virt2) != 0) {
++    if (virt2 != nullptr && strcasestr(line, virt2) != 0) {
+       Abstract_VM_Version::_detected_virtualization = vt2;
+       fclose(fp);
+       return true;
+@@ -550,7 +550,7 @@ void VM_Version::check_virtualizations() {
+   if (check_info_file(pname_file, "KVM", KVM, "VMWare", VMWare)) {
+     return;
+   }
+-  check_info_file(tname_file, "Xen", XenPVHVM, NULL, NoDetectedVirtualization);
++  check_info_file(tname_file, "Xen", XenPVHVM, nullptr, NoDetectedVirtualization);
+ #endif
+ }
+ 
+diff --git a/src/hotspot/cpu/aarch64/vm_version_ext_aarch64.cpp b/src/hotspot/cpu/aarch64/vm_version_ext_aarch64.cpp
+index a95171173e9..becfdfdccc0 100644
+--- a/src/hotspot/cpu/aarch64/vm_version_ext_aarch64.cpp
++++ b/src/hotspot/cpu/aarch64/vm_version_ext_aarch64.cpp
+@@ -45,7 +45,7 @@ void VM_Version_Ext::initialize_cpu_information(void) {
+   int core_id = -1;
+   int chip_id = -1;
+   int len = 0;
+-  char* src_string = NULL;
++  char* src_string = nullptr;
+ 
+   _no_of_cores  = os::processor_count();
+   _no_of_threads = _no_of_cores;
+@@ -78,8 +78,8 @@ int VM_Version_Ext::number_of_sockets(void) {
+ const char* VM_Version_Ext::cpu_name(void) {
+   initialize_cpu_information();
+   char* tmp = NEW_C_HEAP_ARRAY_RETURN_NULL(char, CPU_TYPE_DESC_BUF_SIZE, mtTracing);
+-  if (NULL == tmp) {
+-    return NULL;
++  if (nullptr == tmp) {
++    return nullptr;
+   }
+   strncpy(tmp, _cpu_name, CPU_TYPE_DESC_BUF_SIZE);
+   return tmp;
+@@ -88,8 +88,8 @@ const char* VM_Version_Ext::cpu_name(void) {
+ const char* VM_Version_Ext::cpu_description(void) {
+   initialize_cpu_information();
+   char* tmp = NEW_C_HEAP_ARRAY_RETURN_NULL(char, CPU_DETAILED_DESC_BUF_SIZE, mtTracing);
+-  if (NULL == tmp) {
+-    return NULL;
++  if (nullptr == tmp) {
++    return nullptr;
+   }
+   strncpy(tmp, _cpu_desc, CPU_DETAILED_DESC_BUF_SIZE);
+   return tmp;
+diff --git a/src/hotspot/cpu/aarch64/vtableStubs_aarch64.cpp b/src/hotspot/cpu/aarch64/vtableStubs_aarch64.cpp
+index 11aba1d339b..f36e4a813fb 100644
+--- a/src/hotspot/cpu/aarch64/vtableStubs_aarch64.cpp
++++ b/src/hotspot/cpu/aarch64/vtableStubs_aarch64.cpp
+@@ -51,9 +51,9 @@ VtableStub* VtableStubs::create_vtable_stub(int vtable_index) {
+   // Read "A word on VtableStub sizing" in share/code/vtableStubs.hpp for details on stub sizing.
+   const int stub_code_length = code_size_limit(true);
+   VtableStub* s = new(stub_code_length) VtableStub(true, vtable_index);
+-  // Can be NULL if there is no free space in the code cache.
+-  if (s == NULL) {
+-    return NULL;
++  // Can be null if there is no free space in the code cache.
++  if (s == nullptr) {
++    return nullptr;
+   }
+ 
+   // Count unused bytes in instruction sequences of variable size.
+@@ -118,7 +118,7 @@ VtableStub* VtableStubs::create_vtable_stub(int vtable_index) {
+     __ cbz(rmethod, L);
+     __ ldr(rscratch1, Address(rmethod, Method::from_compiled_offset()));
+     __ cbnz(rscratch1, L);
+-    __ stop("Vtable entry is NULL");
++    __ stop("Vtable entry is null");
+     __ bind(L);
+   }
+ #endif // PRODUCT
+@@ -141,9 +141,9 @@ VtableStub* VtableStubs::create_itable_stub(int itable_index) {
+   // Read "A word on VtableStub sizing" in share/code/vtableStubs.hpp for details on stub sizing.
+   const int stub_code_length = code_size_limit(false);
+   VtableStub* s = new(stub_code_length) VtableStub(false, itable_index);
+-  // Can be NULL if there is no free space in the code cache.
+-  if (s == NULL) {
+-    return NULL;
++  // Can be null if there is no free space in the code cache.
++  if (s == nullptr) {
++    return nullptr;
+   }
+ 
+   // Count unused bytes in instruction sequences of variable size.
+@@ -226,7 +226,7 @@ VtableStub* VtableStubs::create_itable_stub(int itable_index) {
+   // We force resolving of the call site by jumping to the "handle
+   // wrong method" stub, and so let the interpreter runtime do all the
+   // dirty work.
+-  assert(SharedRuntime::get_handle_wrong_method_stub() != NULL, "check initialization order");
++  assert(SharedRuntime::get_handle_wrong_method_stub() != nullptr, "check initialization order");
+   __ far_jump(RuntimeAddress(SharedRuntime::get_handle_wrong_method_stub()));
+ 
+   masm->flush();
